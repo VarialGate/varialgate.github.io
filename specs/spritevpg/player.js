@@ -12,6 +12,21 @@
   const { w, h } = card.frame, columns = img.width / w;
   canvas.width = w; canvas.height = h;
 
+  // Las cotas, en píxeles del dibujo: el frame, el pivote y el cuerpo quieto.
+  // El cuerpo se mide en idle (sección 5.3), así que solo se enseña ahí.
+  const svg = box.querySelector('.stage svg'), { body: b, pivot: v } = card, px = v.x + .5, py = v.y + .5;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = `
+    <path class="frame" d="M0 0H${w}V${h}H0Z"/>
+    <path d="M0-3.4v1.8M${w}-3.4v1.8M0-2.5H${w / 2 - 7.5}M${w / 2 + 7.5}-2.5H${w}"/>
+    <path d="M-3.4 0h1.8M-3.4 ${h}h1.8M-2.5 0V${h / 2 - 7.5}M-2.5 ${h / 2 + 7.5}V${h}"/>
+    <g class="body"><path d="M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z"/>
+    <text x="${b.x + b.w + 1}" y="${b.y + 1.6}">BODY ${b.w}×${b.h}</text></g>
+    <path d="M${px - 3} ${py}h6M${px} ${py - 3}V${h + 3.4}h2"/>
+    <text x="${w / 2}" y="-1.75" text-anchor="middle">WIDTH ${w}</text>
+    <text transform="translate(-1.75 ${h / 2}) rotate(-90)" text-anchor="middle">HEIGHT ${h}</text>
+    <text x="${px + 2.8}" y="${h + 4.1}">PIVOT ${v.x},${v.y}</text>`;
+
   // Los frames de una fila son las celdas con dibujo.
   const probe = document.createElement('canvas');
   probe.width = img.width; probe.height = img.height;
@@ -77,10 +92,11 @@
   function start(r) {
     rows[cur].msEl.concat(rows[cur].evEl).forEach(e => e.classList.remove('on'));
     cur = r; frame = 0;
+    svg.querySelector('.body').style.display = rows[r].name === 'idle' ? '' : 'none';
     rows.forEach((x, i) => { x.tr.classList.toggle('on', i === r); x.button.setAttribute('aria-pressed', i === r); });
     next();
   }
   toggle.onclick = () => { playing = !playing; label(); next(); };
   label();
-  start(rows.length - 1);
+  start(Math.max(0, rows.findIndex(r => r.name === 'walk')));
 })().catch(() => document.querySelector(".player").remove());

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="spritevpg.css">
 </head>
 <body>
-<div class="table mat">
+<div class="bench view">
 <div class="wrap">
 <header class="top">
   <a class="home" href="/">Varial Gate</a>
@@ -28,7 +28,7 @@ necesario para cortarla y animarla.</p>
 <div class="walker" aria-hidden="true"></div>
 </div>
 </div>
-<div class="tape"></div>
+<div class="ruler"></div>
 <div class="wrap">
 
 <div class="layout">
@@ -60,15 +60,15 @@ necesario para cortarla y animarla.</p>
 </aside>
 <main>
 
-<h2 id="intro">1. Qué es</h2>
+<h2 id="intro"><span class="n">1</span> Qué es</h2>
 <p>Una hoja de sprites normal no dice cuánto miden los frames, qué animación hay en cada fila ni a qué ritmo va. Esos
 datos suelen ir en otro fichero, que se pierde, o en metadatos, que las redes borran y una IA no ve.</p>
-<p>Un sprite pattern los lleva en la propia imagen, como un patrón de costura. Cada dato es una etiqueta con su valor o
+<p>Un sprite pattern los lleva en la propia imagen, como las cotas y el cajetín de un plano. Cada dato es una etiqueta con su valor o
 una celda de una tabla, así que se entiende sin conocer el formato. Y como el texto va en celdas fijas, un programa lo
 lee de forma exacta.</p>
 
-<h2 id="vista">2. Un vistazo</h2>
-<figure class="mat">
+<h2 id="vista"><span class="n">2</span> Un vistazo</h2>
+<figure class="view">
 <div class="map">
   <img src="example/caballero.spritevpg@4x.png" width="2260" height="1536" alt="Sprite pattern de ejemplo. Arriba a la izquierda, tres filas de frames de un caballero azul; a la derecha de cada una, sus datos: IDLE, 2 frames, 400 ms, LOOP; WALK, 6, 110, LOOP, STEP:1 STEP:4; ATTACK, 5, 180 60 120 90 90, ONCE, HIT:2. Debajo, las zonas SHEET, SUBJECT, PALETTE (9 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
   <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:50.97%;height:37.50%"></a>
@@ -83,7 +83,7 @@ lee de forma exacta.</p>
 <p class="muted">Cada parte lleva a su sección. Es el <a href="example/caballero.spritevpg.png">ejemplo</a> (565×384), ampliado; el
 damero lo pone esta página bajo lo transparente.</p>
 
-<h2 id="frames">3. La zona de frames</h2>
+<h2 id="frames"><span class="n">3</span> La zona de frames</h2>
 <div class="must">
 <ul>
   <li>Un sprite pattern <span class="kw">DEBE</span> ser un PNG con transparencia. <span class="kw">NO DEBE</span>
@@ -124,7 +124,7 @@ quieto. Un personaje de 16 px suele ir en celdas de 24 o 32.</p>
     <code>PIVOT</code> en el mismo punto del personaje.</li>
 </ul>
 
-<h2 id="texto">4. El texto</h2>
+<h2 id="texto"><span class="n">4</span> El texto</h2>
 <h3 id="rejilla"><span class="n">4.1</span> Las celdas</h3>
 <div class="must">
 <ul>
@@ -141,7 +141,7 @@ quieto. Un personaje de 16 px suele ir en celdas de 24 o 32.</p>
 <h3 id="fuente"><span class="n">4.2</span> La fuente</h3>
 <p><a href="font/spritevpg-4x6.ttf">SpriteVPG 4×6</a>, sin suavizado y siempre en mayúsculas. Estos son todos sus
 caracteres, además del espacio:</p>
-<div class="scrap mat"><div class="paper">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ ÁÉÍÓÚÜ
+<div class="scrap view"><div class="paper">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ ÁÉÍÓÚÜ
 0123456789 .,:;-+/()[]=#&lt;&gt;*%_"'!?¿¡&amp;·</div></div>
 <p>Un carácter que la fuente no tiene se escribe <code>?</code>. Al leer una hoja el texto vuelve en mayúsculas, así que
 un programa <span class="kw">NO DEBERÍA</span> distinguirlas de las minúsculas. La tabla de glifos, píxel a píxel, está en
@@ -157,7 +157,7 @@ un programa <span class="kw">NO DEBERÍA</span> distinguirlas de las minúsculas
 <p>Papel y tinta <span class="kw">DEBEN</span> ser exactamente esos, porque con ellos se lee el texto. Los frames y las
 muestras de la paleta pueden usar cualquier color.</p>
 
-<h2 id="zonas">5. La información</h2>
+<h2 id="zonas"><span class="n">5</span> La información</h2>
 <p>Un dato se escribe como <code>ETIQUETA: valor</code> o en una celda de la tabla. Los datos que van juntos forman un
 <strong>grupo</strong>: su nombre en una línea, sin dos puntos, y debajo sus datos, sangrados dos celdas. Un valor que no
 cabe sigue en la línea siguiente, sangrado. Las medidas van en píxeles, sin unidad.</p>
@@ -172,7 +172,7 @@ zonas, las columnas y los datos que no conoce.</p>
 
 <h3 id="z-rows"><span class="n">5.1</span> La tabla de animaciones</h3>
 <p>A la derecha de los frames hay una línea por fila, a su misma altura. Las cabeceras van debajo, como pie.</p>
-<div class="scrap mat"><div class="paper">IDLE    2       400               LOOP  -
+<div class="scrap view"><div class="paper">IDLE    2       400               LOOP  -
 WALK    6       110               LOOP  STEP:1 STEP:4
 ATTACK  5       180 60 120 90 90  ONCE  HIT:2
 NAME    FRAMES  MS/FRAME          PLAY  EVENTS</div></div>
@@ -205,7 +205,7 @@ NAME    FRAMES  MS/FRAME          PLAY  EVENTS</div></div>
 
 <h4 id="direcciones">Varias direcciones</h4>
 <p>Un personaje que se ve de frente, de lado y de espaldas lleva una fila por dirección dibujada:</p>
-<div class="scrap mat"><div class="paper">WALK_DOWN  6       110       LOOP  -       -
+<div class="scrap view"><div class="paper">WALK_DOWN  6       110       LOOP  -       -
 WALK_SIDE  6       110       LOOP  RIGHT   LEFT
 WALK_UP    6       110       LOOP  UP      -
 NAME       FRAMES  MS/FRAME  PLAY  FACING  MIRROR</div></div>
@@ -238,7 +238,7 @@ frame 2.</p>
 entonces se cuenta en <a href="#z-agents"><code>AGENTS</code></a>.</p>
 
 <h3 id="z-sheet"><span class="n">5.2</span> <code>SHEET</code>: cómo se corta</h3>
-<div class="scrap mat"><div class="paper">NAME: CABALLERO AZUL
+<div class="scrap view"><div class="paper">NAME: CABALLERO AZUL
 FRAME
   WIDTH:  48
   HEIGHT: 48
@@ -256,7 +256,7 @@ PIVOT
 </ul>
 
 <h3 id="z-subject"><span class="n">5.3</span> <code>SUBJECT</code>: qué es</h3>
-<div class="scrap mat"><div class="paper">KIND:   CHARACTER
+<div class="scrap view"><div class="paper">KIND:   CHARACTER
 VIEW:   SIDE
 FACING: RIGHT
 MIRROR: LEFT
@@ -306,7 +306,7 @@ programas den la misma imagen:</p>
 </ul>
 
 <h3 id="z-agents"><span class="n">5.5</span> <code>AGENTS</code>: indicaciones para una IA</h3>
-<div class="scrap mat"><div class="paper">IMPLEMENT: AÑADIR UNA SOMBRA ELÍPTICA BAJO LOS PIES.
+<div class="scrap view"><div class="paper">IMPLEMENT: AÑADIR UNA SOMBRA ELÍPTICA BAJO LOS PIES.
 IMPLEMENT: EN HIT, PARAR LA ANIMACIÓN 60 MS Y SACUDIR UN POCO LA
            CÁMARA.
 EXTEND:    CONTORNO OSCURO DE 1 PX, CUATRO TONOS DE AZUL, LUZ
@@ -323,7 +323,7 @@ por línea, con una etiqueta que dice cuándo se aplica:</p>
 para que no haya dudas, mejor escribir «el tercer frame».</p>
 
 <h3 id="barra"><span class="n">5.6</span> La barra final</h3>
-<div class="scrap mat"><div class="paper">SPRITEVPG 2.6                 2026-12-25 09:30 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 09:30 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -337,7 +337,7 @@ VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 </div>
 
 <h3 id="z-names"><span class="n">5.7</span> <code>NAMES</code>: el nombre de cada dibujo</h3>
-<div class="scrap mat"><div class="paper">ITEMS:   SWORD WOODEN_SHIELD HEALTH_POTION BRASS_KEY
+<div class="scrap view"><div class="paper">ITEMS:   SWORD WOODEN_SHIELD HEALTH_POTION BRASS_KEY
          LEATHER_HELMET MAGIC_RING
 ITEMS_2: GOLD_COIN _ BLUE_GEM AMULET</div></div>
 <p>Opcional, para colecciones de gráficos en las que cada celda es una cosa distinta.</p>
@@ -351,10 +351,10 @@ ITEMS_2: GOLD_COIN _ BLUE_GEM AMULET</div></div>
 </ul>
 </div>
 
-<h2 id="vistas">6. Las vistas</h2>
+<h2 id="vistas"><span class="n">6</span> Las vistas</h2>
 <p><code>VIEW</code> es una de estas seis. La frase en inglés es la que mejor siguen los modelos de imagen: se añade al
 prompt junto con «Use exactly this same camera angle in every frame» y, en personajes, hacia dónde miran.</p>
-<figure class="mat">
+<figure class="view">
   <img src="views.png" width="900" style="max-width:100%;image-rendering:pixelated" alt="La misma casa y el mismo personaje dibujados en las seis vistas: SIDE, FRONT, THREE-QUARTER, NEAR-TOP-DOWN, TOP-DOWN e ISOMETRIC." loading="lazy">
 </figure>
 <div class="table-scroll"><table class="views">
@@ -367,7 +367,7 @@ prompt junto con «Use exactly this same camera angle in every frame» y, en per
 <tr><td><code>ISOMETRIC</code></td><td>En diagonal, 2:1: arriba un rombo y dos caras. Construcción, tácticas</td><td class="phrase">isometric view: 2:1 pixel art isometric projection, the top is a diamond and two side faces are visible</td></tr>
 </table></div>
 
-<h2 id="leer">7. Leer con un programa</h2>
+<h2 id="leer"><span class="n">7</span> Leer con un programa</h2>
 <ol>
   <li><strong>Escala.</strong> Para <code>k = 1, 2, 3…</code>, si el ancho es múltiplo de <code>5k</code> y el alto de
     <code>8k</code>, leer las dos últimas líneas. Si están en negativo y la primera empieza por <code>SPRITEVPG</code>, esa
@@ -386,7 +386,7 @@ prompt junto con «Use exactly this same camera angle in every frame» y, en per
     <code>(0, 0, columnas·fw, filas·fh)</code>. Esa es la hoja limpia.</li>
 </ol>
 
-<h2 id="herramienta">8. La herramienta</h2>
+<h2 id="herramienta"><span class="n">8</span> La herramienta</h2>
 <p><a href="skill/spritevpg/scripts/spritevpg.py">spritevpg.py</a> es la herramienta de referencia. Necesita Python 3 y
 Pillow.</p>
 <pre><code>python3 spritevpg.py make hoja.png datos.json -o nombre.spritevpg.png --preview 4
@@ -423,7 +423,7 @@ es la imagen.</p>
 <tr><td><code>edited</code></td><td>Opcional: <code>"2026-12-25 09:30"</code>, en UTC. Si falta, la hora actual; con <code>null</code> no se escribe</td></tr>
 </table></div>
 
-<h2 id="motores">9. Motores</h2>
+<h2 id="motores"><span class="n">9</span> Motores</h2>
 <div class="table-scroll"><table>
 <tr><th>Motor</th><th>Cómo se importa</th></tr>
 <tr><td>Unity</td><td>Sprite Editor, Slice, Grid By Cell Size: <code>fw × fh</code>, Offset 0, Padding 0. Las celdas de los márgenes se descartan</td></tr>
@@ -433,7 +433,7 @@ es la imagen.</p>
 </table></div>
 <p>También se puede recortar antes con <code>spritevpg.py read</code>.</p>
 
-<h2 id="futuro">10. Versiones</h2>
+<h2 id="futuro"><span class="n">10</span> Versiones</h2>
 <p>Una versión 2.x solo puede añadir datos opcionales, columnas o zonas. Como un lector se salta lo que no conoce, uno de
 la 2.0 seguirá leyendo todas las 2.x. La barra final dice con qué versión se escribió cada hoja.</p>
 <div class="table-scroll"><table>
@@ -449,13 +449,13 @@ la 2.0 seguirá leyendo todas las 2.x. La barra final dice con qué versión se 
 <p><strong>Queda fuera por ahora:</strong> las variantes de color, las cajas de colisión y de golpe por frame, los puntos
 de enganche y los estados de objetos. Mientras tanto, lo que haga falta se cuenta en <code>AGENTS</code>.</p>
 
-<h2 id="recursos">11. Recursos</h2>
+<h2 id="recursos"><span class="n">11</span> Recursos</h2>
 <p>El ejemplo, la herramienta, la skill de IA y la fuente están en <a href="./#descargas">Descargas</a>.</p>
 
 </main>
 </div>
 
-<footer>SpriteVPG 2.6, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Bricolage Grotesque, con <a href="font/bricolage-grotesque-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
+<footer>SpriteVPG 2.6, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
 </div>
 </body>
 </html>
