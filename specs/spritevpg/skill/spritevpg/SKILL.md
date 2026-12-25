@@ -123,7 +123,7 @@ JPEG ni con imágenes reescaladas con suavizado.
      "description": "Robot blanco pequeño con una pantalla por cara, antena roja y un puño con muelle",
      "agents": { "implement": [ "En hit, parar la animación 60 ms y sacudir un poco la cámara." ],
                  "extend": [ "Contorno oscuro de 1 px, luz arriba a la izquierda, 10 colores como mucho." ] },
-     "frame": { "w": 48, "h": 48 }, "body": "auto", "pivot": "auto",
+     "frame": { "w": 40, "h": 40 }, "body": "auto", "pivot": "auto",
      "rows": [ { "name": "idle", "ms": [420, 120, 300, 90, 140], "loop": "loop" },
                { "name": "attack", "ms": [80, 180, 60, 120, 70, 90], "loop": "once", "events": { "hit": [3] } },
                { "name": "items" } ] }

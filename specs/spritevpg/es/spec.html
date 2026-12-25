@@ -72,17 +72,17 @@ lee de forma exacta.</p>
 <h2 id="vista"><span class="n">2</span> Un vistazo</h2>
 <figure class="view">
 <div class="map">
-  <img src="../example/robot-es.spritevpg@4x.png" width="2340" height="1920" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
-  <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:49.40%;height:50.00%"></a>
-  <a href="#z-rows" data-n="2" aria-label="Tabla de animaciones" style="left:49.74%;top:0.00%;width:50.26%;height:53.96%"></a>
-  <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:54.79%;width:49.91%;height:20.83%"></a>
-  <a href="#z-subject" data-n="4" aria-label="SUBJECT" style="left:50.26%;top:54.79%;width:49.74%;height:20.83%"></a>
-  <a href="#z-palette" data-n="5" aria-label="PALETTE" style="left:0.00%;top:76.46%;width:100.00%;height:7.50%"></a>
-  <a href="#z-agents" data-n="6" aria-label="AGENTS" style="left:0.00%;top:84.79%;width:100.00%;height:10.83%"></a>
-  <a href="#barra" data-n="7" aria-label="Barra final" style="left:0.00%;top:96.46%;width:100.00%;height:3.54%"></a>
+  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
+  <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:44.64%"></a>
+  <a href="#z-rows" data-n="2" aria-label="Tabla de animaciones" style="left:45.00%;top:0.00%;width:55.00%;height:48.88%"></a>
+  <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:49.78%;width:49.44%;height:22.32%"></a>
+  <a href="#z-subject" data-n="4" aria-label="SUBJECT" style="left:49.81%;top:49.78%;width:50.19%;height:22.32%"></a>
+  <a href="#z-palette" data-n="5" aria-label="PALETTE" style="left:0.00%;top:72.99%;width:100.00%;height:8.04%"></a>
+  <a href="#z-agents" data-n="6" aria-label="AGENTS" style="left:0.00%;top:81.92%;width:100.00%;height:13.39%"></a>
+  <a href="#barra" data-n="7" aria-label="Barra final" style="left:0.00%;top:96.21%;width:100.00%;height:3.79%"></a>
 </div>
 </figure>
-<p class="muted">Cada parte lleva a su sección. Es el <a href="../example/robot-es.spritevpg.png">ejemplo</a> (585×480), ampliado; el
+<p class="muted">Cada parte lleva a su sección. Es el <a href="../example/robot-es.spritevpg.png">ejemplo</a> (540×448), ampliado; el
 damero lo pone esta página bajo lo transparente.</p>
 
 <h2 id="frames"><span class="n">3</span> La zona de frames</h2>
@@ -244,14 +244,14 @@ entonces se cuenta en <a href="#z-agents"><code>AGENTS</code></a>.</p>
 <h3 id="z-sheet"><span class="n">5.2</span> <code>SHEET</code>: cómo se corta</h3>
 <div class="scrap view"><div class="paper">NAME: ROBOT
 FRAME
-  WIDTH:  48
-  HEIGHT: 48
+  WIDTH:  40
+  HEIGHT: 40
 GRID
   COLUMNS: 6
   ROWS:    5
 PIVOT
-  X: 20
-  Y: 47</div></div>
+  X: 16
+  Y: 39</div></div>
 <ul>
   <li><code>NAME</code>, <code>FRAME</code> y <code>GRID</code> son obligatorios.</li>
   <li><code>PIVOT</code> es opcional: el punto del frame por el que se coloca el dibujo en el juego, el mismo en todos.
@@ -267,10 +267,10 @@ MIRROR: LEFT
 DESC:   ROBOT BLANCO PEQUEÑO CON UNA PANTALLA POR
         CARA, ANTENA ROJA Y UN PUÑO CON MUELLE
 BODY
-  X:      13
-  Y:      20
+  X:      9
+  Y:      16
   WIDTH:  15
-  HEIGHT: 28</div></div>
+  HEIGHT: 24</div></div>
 <p>Todo es opcional, pero <span class="kw">DEBERÍA</span> ponerse siempre que se sepa: es lo que necesita quien amplía la
 hoja.</p>
 <div class="table-scroll"><table>
@@ -312,7 +312,7 @@ programas den la misma imagen:</p>
 <h3 id="z-agents"><span class="n">5.5</span> <code>AGENTS</code>: indicaciones para una IA</h3>
 <div class="scrap view"><div class="paper">IMPLEMENT: EN HIT, PARAR LA ANIMACIÓN 60 MS Y SACUDIR UN POCO LA
            CÁMARA.
-IMPLEMENT: AL CORRER, AVANZAR UNOS 10 PX POR FRAME PARA QUE LOS
+IMPLEMENT: AL CORRER, AVANZAR UNOS 9 PX POR FRAME PARA QUE LOS
            PIES NO PATINEN.
 EXTEND:    CONTORNO OSCURO DE 1 PX, LUZ ARRIBA A LA IZQUIERDA,
            10 COLORES COMO MUCHO.</div></div>
@@ -328,7 +328,7 @@ por línea, con una etiqueta que dice cuándo se aplica:</p>
 para que no haya dudas, mejor escribir «el tercer frame».</p>
 
 <h3 id="barra"><span class="n">5.6</span> La barra final</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 12:45 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 13:05 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -405,9 +405,9 @@ es la imagen.</p>
   "name": "Robot",
   "kind": "character", "view": "side", "facing": "right", "mirror": "left",
   "description": "Robot blanco pequeño con una pantalla por cara, antena roja y un puño con muelle",
-  "frame": { "w": 48, "h": 48 },
-  "body": { "x": 13, "y": 20, "w": 15, "h": 28 },
-  "pivot": { "x": 20, "y": 47 },
+  "frame": { "w": 40, "h": 40 },
+  "body": { "x": 9, "y": 16, "w": 15, "h": 24 },
+  "pivot": { "x": 16, "y": 39 },
   "rows": [
     { "name": "idle",   "ms": [420, 120, 300, 90, 140], "loop": "loop" },
     { "name": "run",    "ms": 80, "loop": "loop", "events": { "step": [1, 4] } },
@@ -427,7 +427,7 @@ es la imagen.</p>
 <tr><td><code>names</code></td><td>En una fila, el nombre de cada dibujo: <code>["sword", "_", "brass_key"]</code></td></tr>
 <tr><td><code>body</code>, <code>pivot</code></td><td>Con <code>"auto"</code> se miden en el primer frame de <code>idle</code> (o de la primera fila). Si la figura lleva algo que sobresale, mejor a mano</td></tr>
 <tr><td><code>palette</code></td><td>Opcional: <code>["#193161", "#2C72D8"]</code>, en el orden en que se quiere ver. Si falta, salen los más usados</td></tr>
-<tr><td><code>edited</code></td><td>Opcional: <code>"2026-12-25 12:45"</code>, en UTC. Si falta, la hora actual; con <code>null</code> no se escribe</td></tr>
+<tr><td><code>edited</code></td><td>Opcional: <code>"2026-12-25 13:05"</code>, en UTC. Si falta, la hora actual; con <code>null</code> no se escribe</td></tr>
 </table></div>
 
 <h2 id="motores"><span class="n">9</span> Motores</h2>

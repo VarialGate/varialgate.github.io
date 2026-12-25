@@ -5,20 +5,20 @@
   "facing": "right",
   "mirror": "left",
   "description": "Robot blanco pequeño con una pantalla por cara, antena roja y un puño con muelle",
-  "edited": "2026-12-25 12:45",
+  "edited": "2026-12-25 13:05",
   "frame": {
-    "w": 48,
-    "h": 48
+    "w": 40,
+    "h": 40
   },
   "body": {
-    "x": 13,
-    "y": 20,
+    "x": 9,
+    "y": 16,
     "w": 15,
-    "h": 28
+    "h": 24
   },
   "pivot": {
-    "x": 20,
-    "y": 47
+    "x": 16,
+    "y": 39
   },
   "rows": [
     {
@@ -60,8 +60,8 @@
   "agents": {
     "implement": [
       "En hit, parar la animación 60 ms y sacudir un poco la cámara.",
-      "El salto ya está dibujado dentro del frame, unos 11 px; en jump, añadir solo la altura que falte.",
-      "Al correr, avanzar unos 10 px por frame para que los pies no patinen."
+      "El salto ya está dibujado dentro del frame, unos 8 px; en jump, añadir solo la altura que falte.",
+      "Al correr, avanzar unos 9 px por frame para que los pies no patinen."
     ],
     "extend": [
       "Contorno oscuro de 1 px, luz arriba a la izquierda, 10 colores como mucho.",
