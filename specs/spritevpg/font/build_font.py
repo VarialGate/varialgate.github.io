@@ -84,7 +84,9 @@ box.moveTo((0, 0)); box.lineTo((0, 600)); box.lineTo((400, 600)); box.lineTo((40
 glyphs = {'.notdef': box.glyph()}
 glyphs.update({name(ch): glyph(cell_rows(ch)) for ch in CHARS})
 fb.setupGlyf(glyphs)
-fb.setupHorizontalMetrics({g: (CW * PX, 0) for g in order})
+# El margen izquierdo es el de cada glifo: con 0, los que no empiezan en la
+# primera columna (: . 1 I) se dibujan corridos.
+fb.setupHorizontalMetrics({g: (CW * PX, getattr(glyphs[g], 'xMin', 0)) for g in order})
 fb.setupHorizontalHeader(ascent=GH * PX, descent=-100)
 fb.setupOS2(sTypoAscender=GH * PX, sTypoDescender=-100, sTypoLineGap=0,
             usWinAscent=GH * PX, usWinDescent=100, achVendID='VRGT',
