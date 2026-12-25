@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpriteVPG: la hoja de sprites que se explica sola</title>
 <meta name="description" content="Hojas de sprites PNG que llevan escrito en los márgenes cómo se cortan, cómo se animan, qué son y con qué colores están hechas.">
-<meta name="theme-color" content="#f3eedd">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="SpriteVPG: la hoja de sprites que se explica sola">
 <meta property="og:description" content="Hojas de sprites PNG que llevan escrito en los márgenes cómo se cortan, cómo se animan, qué son y con qué colores están hechas.">
 <meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/caballero.spritevpg@4x.png">
@@ -28,16 +28,16 @@
     <p><a href="spec.html"><strong>Leer la especificación</strong></a></p>
   </div>
   <noscript><img src="example/caballero.sheet.png" width="576" height="288" style="max-width:100%;image-rendering:pixelated" alt="Los frames del caballero de ejemplo"></noscript>
-  <div class="player">
+  <div class="player mat">
     <div class="stage"><canvas width="48" height="48" role="img" aria-label="El caballero de ejemplo, animado"></canvas><span class="event" aria-hidden="true"></span></div>
     <table class="rows" aria-label="Animaciones del ejemplo: elige una"></table>
     <div class="bar"><span class="count"></span><button type="button">Parar</button></div>
   </div>
 </section>
 
-<h2 id="partes"><span>Todo va en la imagen</span></h2>
+<h2 id="partes">Todo va en la imagen</h2>
 <p>Este es el fichero del caballero de arriba, ampliado. Toca una parte para ver sus reglas.</p>
-<figure>
+<figure class="mat">
 <div class="map">
   <img src="example/caballero.spritevpg@4x.png" width="2260" height="1536" alt="Sprite pattern de ejemplo. Arriba a la izquierda, tres filas de frames de un caballero azul; a la derecha de cada una, sus datos: IDLE, 2 frames, 400 ms, LOOP; WALK, 6, 110, LOOP, STEP:1 STEP:4; ATTACK, 5, 180 60 120 90 90, ONCE, HIT:2. Debajo, las zonas SHEET, SUBJECT, PALETTE (9 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
   <a href="spec.html#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:50.97%;height:37.50%"></a>
@@ -59,7 +59,7 @@
   <li><span class="k">7</span><div><strong>Barra final.</strong> La versión, la última edición y la dirección de estas reglas.</div></li>
 </ol>
 
-<h2 id="usar"><span>Cómo se usa</span></h2>
+<h2 id="usar">Cómo se usa</h2>
 <div class="table-scroll"><table>
 <tr><th>Quieres…</th><th>Haz esto</th></tr>
 <tr><td>Usarla en un motor</td><td>Corta por tamaño de frame, sin desplazamiento ni separación. Así se hace en <a href="spec.html#motores">Unity, Godot, Tiled y Aseprite</a>.</td></tr>
@@ -68,7 +68,7 @@
 <tr><td>Escribir tu propio lector</td><td>Son <a href="spec.html#leer">seis pasos</a>: el texto va en celdas fijas y se reconoce comparando píxeles.</td></tr>
 </table></div>
 
-<h2 id="descargas"><span>Descargas</span></h2>
+<h2 id="descargas">Descargas</h2>
 <div class="table-scroll"><table>
 <tr><th>Fichero</th><th>Qué es</th></tr>
 <tr><td><a href="example/caballero.spritevpg.png">caballero.spritevpg.png</a> (<a href="example/caballero.spritevpg@4x.png">×4</a>)</td><td>El ejemplo. También <a href="example/caballero.sheet.png">su hoja limpia</a> y <a href="example/caballero.card.json">sus datos</a>.</td></tr>
