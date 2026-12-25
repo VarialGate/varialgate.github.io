@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Especificación SpriteVPG 2.5 · Varial Gate</title>
-<meta name="description" content="Especificación de SpriteVPG 2.5: hojas de sprites (sprite patterns) con los frames limpios desde la esquina, una animación por fila y lo imprescindible para cortarlas y animarlas escrito en la propia imagen.">
+<title>Especificación SpriteVPG 2.6 · Varial Gate</title>
+<meta name="description" content="Especificación de SpriteVPG 2.6: hojas de sprites (sprite patterns) con los frames limpios desde la esquina, una animación por fila y lo imprescindible para cortarlas y animarlas escrito en la propia imagen.">
 <meta name="theme-color" content="#0b0a14">
 <link rel="stylesheet" href="spritevpg.css">
 </head>
@@ -19,12 +19,12 @@
   </nav>
 </header>
 
-<p class="eyebrow">ESPECIFICACIÓN 2.5</p>
+<p class="eyebrow">ESPECIFICACIÓN 2.6</p>
 <h1 class="pixel-title">SPRITEVPG</h1>
 <p class="lead">Sprite Varial Pixel Gen: una hoja de sprites que dice ella misma cómo se corta y cómo se anima. Los
 frames van limpios desde la esquina de arriba a la izquierda, una animación por fila, y sus datos van escritos al
 lado y debajo, estructurados para que no haya que interpretar nada.</p>
-<p class="muted">Versión 2.5 · 26-11-2026 · Varial Gate. Las palabras <span class="kw">DEBE</span>,
+<p class="muted">Versión 2.6 · 25-12-2026 · Varial Gate. Las palabras <span class="kw">DEBE</span>,
 <span class="kw">NO DEBE</span>, <span class="kw">DEBERÍA</span> y <span class="kw">PUEDE</span> tienen el sentido
 habitual de las especificaciones (RFC 2119).</p>
 
@@ -72,15 +72,16 @@ ve cuando mira la imagen.</p>
     especificación</strong>.</li>
 </ul>
 <p><strong>Estructurado y explícito.</strong> Cada dato es una etiqueta y un valor simple (un número o una palabra),
-o una celda de una tabla bajo su cabecera: no hay valores compuestos que interpretar. Así lo entiende quien no conoce
+o una celda de una tabla bajo su cabecera: no hay valores compuestos que interpretar
+(solo los eventos tienen dos partes: <code>HIT:2</code>, qué pasa y en qué frame). Así lo entiende quien no conoce
 el formato, sea una persona o una IA que solo mira la imagen; y un programa lo lee de forma exacta, porque el texto va
 en celdas fijas.</p>
 
 <h2 id="vista"><span class="n">2</span>Un vistazo</h2>
 <figure class="sheet">
-  <img class="px pattern" src="example/caballero.spritevpg@4x.png" width="1140" alt="Sprite pattern de ejemplo: tres filas de frames de un caballero azul. A la derecha de cada fila, sus datos en columnas: IDLE, 2, 400, LOOP; WALK, 6, 110, LOOP; ATTACK, 4, 80 120 90 160, ONCE; y debajo de la última, las cabeceras NAME, FRAMES, MS/FRAME y PLAY. Bajo cada columna de frames, su número, del 1 al 6. Debajo, la zona SHEET (NAME, FRAME con WIDTH y HEIGHT, GRID con COLUMNS y ROWS, PIVOT con X e Y), la zona SUBJECT (KIND, VIEW, FACING, MIRROR, DESC y BODY con X, Y, WIDTH y HEIGHT), la zona PALETTE con 15 colores y sus códigos, y la zona AGENTS con dos indicaciones IMPLEMENT y tres EXTEND. Al final, la barra con SPRITEVPG 2.5 y, a la derecha, la fecha y la hora de la última edición; debajo, la dirección de la especificación." loading="lazy">
+  <img class="px pattern" src="example/caballero.spritevpg@4x.png" width="1140" alt="Sprite pattern de ejemplo: tres filas de frames de un caballero azul. A la derecha de cada fila, sus datos en columnas: IDLE, 2, 400, LOOP, sin eventos; WALK, 6, 110, LOOP, STEP:1 STEP:4; ATTACK, 5, 180 60 120 90 90, ONCE, HIT:2; y debajo de la última, las cabeceras NAME, FRAMES, MS/FRAME, PLAY y EVENTS. Bajo cada columna de frames, su número, del 1 al 6. Debajo, la zona SHEET (NAME, FRAME con WIDTH y HEIGHT, GRID con COLUMNS y ROWS, PIVOT con X e Y), la zona SUBJECT (KIND, VIEW, FACING, MIRROR, DESC y BODY con X, Y, WIDTH y HEIGHT), la zona PALETTE con 9 colores y sus códigos, y la zona AGENTS con dos indicaciones IMPLEMENT y tres EXTEND. Al final, la barra con SPRITEVPG 2.6 y, a la derecha, la fecha y la hora de la última edición; debajo, la dirección de la especificación." loading="lazy">
   <figcaption>El ejemplo, ampliado ×4 (el damero lo pone esta página bajo lo transparente). Original:
-  <a href="example/caballero.spritevpg.png">caballero.spritevpg.png</a> (380×376).</figcaption>
+  <a href="example/caballero.spritevpg.png">caballero.spritevpg.png</a> (565×384).</figcaption>
 </figure>
 
 <h2 id="frames"><span class="n">3</span>La zona de frames</h2>
@@ -133,8 +134,8 @@ las celdas deja de compensar. Entonces:</p>
 <ul>
   <li><strong>Sacar el efecto aparte.</strong> El personaje hace el gesto en su celda normal, y el arco del espadazo,
     el proyectil o la explosión van en otro sprite pattern, de tipo <code>EFFECT</code>, que el juego dibuja encima.
-    Se indica en <code>AGENTS</code>: <code>IMPLEMENT: EN ATTACK, DIBUJAR ENCIMA EL EFECTO SLASH DESDE EL TERCER
-    FRAME.</code></li>
+    Se indica en <code>AGENTS</code>: <code>IMPLEMENT: EN HIT, DIBUJAR ENCIMA EL EFECTO SLASH.</code>
+    (<code>HIT</code> es un evento de la fila: <a href="#eventos">5.1</a>)</li>
   <li><strong>O dar a esa animación su propia hoja</strong>, con su tamaño de celda y el <code>PIVOT</code> sobre el
     mismo punto del personaje (los pies), para que encaje con las demás al cambiar de una a otra.</li>
 </ul>
@@ -195,8 +196,8 @@ y las muestras de la paleta pueden usar cualquiera.</p>
 </ul>
 <div class="paper">NAME: CABALLERO AZUL
 FRAME
-  WIDTH:  32
-  HEIGHT: 32</div>
+  WIDTH:  48
+  HEIGHT: 48</div>
 <p>Las medidas van siempre en píxeles del frame, sin unidad. Un texto que no cabe sigue en la línea de abajo, sangrado:
 debajo de un dato, una línea sangrada continúa su valor; debajo de un grupo, es uno de sus datos.</p>
 
@@ -204,10 +205,10 @@ debajo de un dato, una línea sangrada continúa su valor; debajo de un grupo, e
 <p>A la derecha de la zona de frames (desde la primera columna de texto tras <code>columnas·fw + 6</code> px) va una
 tabla con <strong>una línea por fila de frames, a su misma altura</strong>, y las <strong>cabeceras debajo</strong>
 de la última, como pie de la tabla.</p>
-<div class="paper">IDLE    2       400            LOOP
-WALK    6       110            LOOP
-ATTACK  4       80 120 90 160  ONCE
-NAME    FRAMES  MS/FRAME       PLAY</div>
+<div class="paper">IDLE    2       400               LOOP  -
+WALK    6       110               LOOP  STEP:1 STEP:4
+ATTACK  5       180 60 120 90 90  ONCE  HIT:2
+NAME    FRAMES  MS/FRAME          PLAY  EVENTS</div>
 <div class="table-scroll"><table>
 <tr><th>Columna</th><th>Valor</th></tr>
 <tr><td><code>NAME</code></td><td>El nombre de la animación: letras, cifras, <code>_</code> y <code>-</code>, sin espacios, 24 caracteres como mucho. Se recomiendan <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code>…</td></tr>
@@ -216,11 +217,12 @@ NAME    FRAMES  MS/FRAME       PLAY</div>
 <tr><td><code>PLAY</code></td><td><code>LOOP</code> (en bucle), <code>ONCE</code> (una vez; se queda en el último frame) o <code>STILL</code> (no es una animación: son imágenes sueltas)</td></tr>
 <tr><td><code>FACING</code></td><td>Hacia dónde mira el dibujo <strong>en esta fila</strong>, cuando no es lo que dice <code>SUBJECT</code>; <code>-</code> si es lo mismo. Los valores de <a href="#z-subject">5.3</a></td></tr>
 <tr><td><code>MIRROR</code></td><td>La dirección para la que sirve esta fila <strong>volteada en horizontal</strong>; <code>NONE</code> si esta fila no se voltea aunque la hoja diga que sí; <code>-</code> si hace lo que diga la hoja</td></tr>
+<tr><td><code>EVENTS</code></td><td>Lo que pasa en el juego en un frame concreto: <code>NOMBRE:frame</code>, separados por un espacio; <code>-</code> si no pasa nada. Desde la 2.6 (<a href="#eventos">más abajo</a>)</td></tr>
 </table></div>
 <div class="must">
 <ol>
-  <li>Las cuatro primeras columnas <span class="kw">DEBEN</span> estar siempre, en ese orden. <code>FACING</code> y
-    <code>MIRROR</code> solo aparecen si alguna fila las usa. Una versión posterior puede añadir columnas: un lector
+  <li>Las cuatro primeras columnas <span class="kw">DEBEN</span> estar siempre, en ese orden. <code>FACING</code>,
+    <code>MIRROR</code> y <code>EVENTS</code>, en ese orden, solo aparecen si alguna fila las usa. Una versión posterior puede añadir columnas: un lector
     <span class="kw">DEBE</span> saltarse las que no conoce.</li>
   <li><strong>Cada valor empieza exactamente en la columna de texto donde empieza su cabecera.</strong> Entre una
     columna y la siguiente hay al menos dos celdas vacías. Un valor que no existe se escribe <code>-</code>.</li>
@@ -258,6 +260,33 @@ NAME       FRAMES  MS/FRAME  PLAY  FACING  MIRROR</div>
     hay). Una dirección que no está ni dibujada ni en un <code>MIRROR</code> no existe en la hoja.</li>
 </ul>
 
+<h4 id="eventos">Eventos: qué pasa y en qué frame</h4>
+<p>Un ataque no hace daño desde que empieza, sino cuando la espada llega; un paso suena cuando el pie toca el suelo.
+La columna <code>EVENTS</code> (opcional, desde la 2.6) dice en qué frame ocurre cada cosa, para que un programa no
+tenga que adivinarlo:</p>
+<div class="paper">WALK    6       110               LOOP  STEP:1 STEP:4
+ATTACK  5       180 60 120 90 90  ONCE  HIT:2
+NAME    FRAMES  MS/FRAME          PLAY  EVENTS</div>
+<div class="must">
+<ul>
+  <li>Cada evento es <code>NOMBRE:frame</code>, sin espacios dentro. Si hay varios van separados por <strong>un
+    espacio</strong>, por orden de frame y, en el mismo frame, por orden alfabético.</li>
+  <li>El frame <strong>se cuenta desde 1</strong>, como los números de debajo de las columnas, y
+    <span class="kw">DEBE</span> ser uno de los de su fila.</li>
+  <li>El nombre sigue las reglas de los de fila: <code>A-Z</code>, <code>0-9</code>, <code>_</code> y
+    <code>-</code>, 24 caracteres como mucho. Puede repetirse en varios frames y en varias filas, pero no dos veces
+    en el mismo frame.</li>
+  <li>Ocurre <strong>en el momento en que empieza a verse</strong> ese frame. Con <code>LOOP</code>, en cada
+    vuelta.</li>
+  <li>Una fila con <code>PLAY</code> <code>STILL</code> no tiene eventos: no hay un momento en el que ocurran.</li>
+</ul>
+</div>
+<p>El nombre lo elige el autor. Se recomiendan, para que todos llamen igual a lo mismo, <code>hit</code> (el golpe hace
+daño), <code>step</code> (un pie toca el suelo), <code>shoot</code> (sale el proyectil), <code>jump</code> (despega) y
+<code>land</code> (aterriza). Un programa <span class="kw">DEBE</span> ignorar los eventos cuyo nombre no conoce. Qué
+hace el juego cuando ocurre uno (sacudir la cámara, un sonido) se cuenta en <code>AGENTS</code>
+(<a href="#z-agents">5.5</a>).</p>
+
 <p>Debajo van las <strong>zonas</strong>, en este orden: <code>ANIMATIONS</code> (solo si la tabla no cabe junto a
 las filas), <code>SHEET</code> y <code>SUBJECT</code> (una al lado de la otra), <code>PALETTE</code> y
 <code>AGENTS</code> (a todo el ancho). Cada una empieza con su <strong>título</strong>: una pestaña en negativo con
@@ -268,14 +297,14 @@ no conoce.</p>
 <h3 id="z-sheet"><span class="n">5.2</span><code>SHEET</code>: cómo se corta</h3>
 <div class="paper">NAME: CABALLERO AZUL
 FRAME
-  WIDTH:  32
-  HEIGHT: 32
+  WIDTH:  48
+  HEIGHT: 48
 GRID
   COLUMNS: 6
   ROWS:    3
 PIVOT
-  X: 15
-  Y: 31</div>
+  X: 14
+  Y: 47</div>
 <div class="table-scroll"><table>
 <tr><th>Dato</th><th>Valor</th></tr>
 <tr><td><code>NAME</code></td><td>El nombre de la hoja. Obligatorio</td></tr>
@@ -293,11 +322,12 @@ junto a la palabra <code>PIVOT</code> de esta zona, como leyenda.</p>
 VIEW:   SIDE
 FACING: RIGHT
 MIRROR: LEFT
-DESC:   CABALLERO CON ARMADURA AZUL, ESPADA Y ESCUDO
+DESC:   CABALLERO CON ARMADURA AZUL, PENACHO ROJO Y
+        ESPADA
 BODY
   X:      5
-  Y:      0
-  WIDTH:  21
+  Y:      16
+  WIDTH:  18
   HEIGHT: 32</div>
 <p>Dice a quien importa la hoja qué tiene delante, y a quien la amplía, cómo tiene que dibujar lo nuevo. La zona y
 cada dato son opcionales, pero <span class="kw">DEBERÍAN</span> ponerse siempre que se sepan.</p>
@@ -322,9 +352,9 @@ todos los píxeles de ese frame (lo que hace <code>"auto"</code> en la herramien
 no lleva nada que sobresalga: si lleva una lanza, <code>BODY</code> <span class="kw">DEBERÍA</span> darse a mano.</p>
 
 <h3 id="z-palette"><span class="n">5.4</span><code>PALETTE</code>: con qué colores está hecha</h3>
-<div class="paper">COLORS: 15
+<div class="paper">COLORS: 9
 [muestra] [muestra] [muestra] [muestra] …
-#000325  #020426  #020630  #12265D  …</div>
+#030929   #193161   #17459F   #2C72D8   …</div>
 <p>Los colores de los frames. Un programa puede contarlos; se dibujan para quien solo mira la imagen, que no puede
 sacar de los píxeles los valores exactos: es lo que necesita una IA para ampliar la hoja sin inventar tonos.</p>
 <ul>
@@ -356,25 +386,26 @@ permite que dos programas den la misma imagen:</p>
 
 <h3 id="z-agents"><span class="n">5.5</span><code>AGENTS</code>: indicaciones para una IA</h3>
 <div class="paper">IMPLEMENT: AÑADIR UNA SOMBRA ELÍPTICA BAJO LOS PIES.
-IMPLEMENT: EN ATTACK, EL GOLPE HACE DAÑO EN EL TERCER FRAME.
-EXTEND:    CONTORNO OSCURO DE 1 PX, TRES TONOS DE AZUL, LUZ
-           ARRIBA A LA IZQUIERDA.
-EXTEND:    ESPADA EN LA MANO DERECHA Y ESCUDO CON CRUZ BLANCA EN
-           LA IZQUIERDA.</div>
+IMPLEMENT: EN HIT, PARAR LA ANIMACIÓN 60 MS Y SACUDIR UN POCO LA
+           CÁMARA.
+EXTEND:    CONTORNO OSCURO DE 1 PX, CUATRO TONOS DE AZUL, LUZ
+           ARRIBA A LA DERECHA.
+EXTEND:    ESPADA EN LA MANO DERECHA; EL PENACHO, ROJO Y DORADO,
+           SE VE SIEMPRE.</div>
 <p>Las indicaciones del autor para la IA que trabaje con <strong>esta hoja</strong>. Son propias de cada hoja, no
 instrucciones generales del formato (esas están en esta especificación). La zona es opcional, y el texto, libre, en
 el idioma de quien lo escribe. Cada indicación lleva delante cuándo se aplica:</p>
 <div class="table-scroll"><table>
 <tr><th>Etiqueta</th><th>Cuándo</th><th>Qué conviene poner</th></tr>
-<tr><td><code>IMPLEMENT</code></td><td>Al <strong>usar</strong> la hoja en un juego o una aplicación: lo que tiene que programar quien la integra</td><td>Lo que debe hacer el código y que no está dibujado: los <strong>efectos que añade la aplicación</strong> (una sombra, un brillo, un parpadeo al recibir daño, partículas), en qué frame pasa algo (el golpe, un paso), con qué se encadena una animación</td></tr>
+<tr><td><code>IMPLEMENT</code></td><td>Al <strong>usar</strong> la hoja en un juego o una aplicación: lo que tiene que programar quien la integra</td><td>Lo que debe hacer el código y que no está dibujado: los <strong>efectos que añade la aplicación</strong> (una sombra, un brillo, un parpadeo al recibir daño, partículas), qué hacer cuando ocurre un evento, con qué se encadena una animación</td></tr>
 <tr><td><code>EXTEND</code></td><td>Al <strong>ampliar</strong> la hoja con una IA: otra animación, otra dirección, otro objeto del conjunto</td><td>El estilo (contorno, tonos por color, dirección de la luz), las proporciones y el tamaño del dibujo dentro del frame, y lo que no debe cambiar (qué lleva en cada mano, qué se ve siempre)</td></tr>
 <tr><td><code>NOTE</code></td><td>Siempre</td><td>Cualquier otra cosa que deba saber</td></tr>
 </table></div>
 <ul>
   <li>Una indicación por línea; si no cabe, sigue en la de abajo, sangrada.</li>
   <li>No hace falta repetir lo que ya dicen los datos: la vista, hacia dónde mira y si se voltea
-    (<code>SUBJECT</code> y la tabla), el tamaño de frame (<code>SHEET</code>), el ritmo (la tabla) ni los colores
-    (<code>PALETTE</code>).</li>
+    (<code>SUBJECT</code> y la tabla), el tamaño de frame (<code>SHEET</code>), el ritmo y en qué frame pasa algo (la tabla,
+    <code>EVENTS</code>) ni los colores (<code>PALETTE</code>).</li>
   <li><strong>Los frames se cuentan desde 1</strong>, como los números de debajo de las columnas: «el frame 3» es el
     tercero de su fila (la columna 2 al recortar). Mejor aún, escribirlo sin ambigüedad: «el tercer frame».</li>
   <li>Una IA que use o amplíe la hoja <span class="kw">DEBERÍA</span> seguir estas indicaciones; si no puede
@@ -382,7 +413,7 @@ el idioma de quien lo escribe. Cada indicación lleva delante cuándo se aplica:
 </ul>
 
 <h3 id="barra"><span class="n">5.6</span>La barra final</h3>
-<div class="paper">SPRITEVPG 2.5                 2026-11-24 09:30 UTC
+<div class="paper">SPRITEVPG 2.6                 2026-12-25 09:30 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div>
 <p>Las dos últimas líneas de texto de la imagen, en negativo y a todo el ancho: en la primera, <code>SPRITEVPG</code> y
 la versión; en la segunda, la dirección de esta especificación (sin <code>https://</code>, para que la imagen pueda
@@ -413,8 +444,9 @@ cosa distinta, y la fila solo tiene un nombre. La zona <code>NAMES</code> dice c
     que un programa pueda pedir <code>sword</code> sin decir en qué fila está.</li>
   <li>La zona va <strong>la primera bajo los frames</strong> (después de <code>ANIMATIONS</code>, si la hay, y
     antes de <code>SHEET</code>), a todo el ancho, y solo se dibuja si alguna fila nombra sus dibujos.</li>
-  <li>Vale para cualquier fila, también una animación (nombrar un frame: <code>windup</code>, <code>hit</code>),
-    aunque está pensada para las de <code>PLAY</code> <code>STILL</code>.</li>
+  <li>Vale para cualquier fila, también una animación (nombrar un frame),
+    aunque está pensada para las de <code>PLAY</code> <code>STILL</code>. <code>NAMES</code> dice cómo se llama un
+    dibujo; lo que ocurre en él va en <code>EVENTS</code> (<a href="#eventos">5.1</a>).</li>
 </ul>
 
 <h2 id="vistas"><span class="n">6</span>Las vistas</h2>
@@ -469,7 +501,8 @@ tamaño original la letra mide 6 px de alto.</p>
     <code>techo((filas·fh + 4) / 8)</code>, desde la primera columna de texto tras <code>columnas·fw + 6</code> px; la
     columna de texto donde empieza cada cabecera es donde empieza su valor en cada fila. La línea de la fila
     <code>r</code> se lee desde <code>y = r·fh + (fh − 8) / 2</code>. Si <code>fh &lt; 8</code>, las líneas son las
-    de la zona <code>ANIMATIONS</code>, con las cabeceras en la última.</li>
+    de la zona <code>ANIMATIONS</code>, con las cabeceras en la última. En <code>EVENTS</code>, separar por espacios
+    y cada trozo por sus dos puntos: el nombre y el frame (el 1 es la columna 0 al recortar).</li>
   <li><strong>Paleta.</strong> Los códigos <code>#RRGGBB</code> de la zona <code>PALETTE</code>, en orden.</li>
   <li><strong>Frames.</strong> Recortar <code>(0, 0, columnas·fw, filas·fh)</code> (reduciendo antes a escala nativa
     con vecino más próximo si <code>k &gt; 1</code>). Esa es la hoja limpia.</li>
@@ -486,28 +519,28 @@ por fila) y los datos que hay que escribir, en un JSON pequeño:</p>
 <pre><code>{
   "name": "Caballero azul",
   "kind": "character", "view": "side", "facing": "right", "mirror": "left",
-  "description": "Caballero con armadura azul, espada y escudo",
+  "description": "Caballero con armadura azul, penacho rojo y espada",
   "agents": {
     "implement": ["Añadir una sombra elíptica bajo los pies."],
-    "extend": ["Contorno oscuro de 1 px, tres tonos de azul, luz arriba a la izquierda."]
+    "extend": ["Contorno oscuro de 1 px, cuatro tonos de azul, luz arriba a la derecha."]
   },
-  "frame": { "w": 32, "h": 32 },
-  "body": { "x": 5, "y": 0, "w": 21, "h": 32 },
-  "pivot": { "x": 15, "y": 31 },
+  "frame": { "w": 48, "h": 48 },
+  "body": { "x": 5, "y": 16, "w": 18, "h": 32 },
+  "pivot": { "x": 14, "y": 47 },
   "rows": [
     { "name": "idle",   "ms": 400, "loop": "loop" },
-    { "name": "walk",   "ms": 110, "loop": "loop" },
-    { "name": "attack", "ms": [80, 120, 90, 160], "loop": "once" }
+    { "name": "walk",   "ms": 110, "loop": "loop", "events": { "step": [1, 4] } },
+    { "name": "attack", "ms": [180, 60, 120, 90, 90], "loop": "once", "events": { "hit": [2] } }
   ]
 }</code></pre>
-<p class="muted">La paleta elegida (5.4): <code>"palette": ["#12265D", "#175EA2", "#399CD0"]</code>, en el orden en que se quiere ver; tienen que ser colores de la hoja. Si falta, <code>make</code> enseña los más usados. <code>read</code> solo la devuelve cuando es una elegida.</p>
+<p class="muted">Los eventos de una fila (5.1): <code>"events": {"step": [1, 4], "hit": [2]}</code>, cada nombre con los frames en los que ocurre, contando desde 1.</p>
+<p class="muted">La paleta (5.4) es opcional. Para elegirla, <code>"palette": ["#193161", "#17459F", "#2C72D8"]</code>, en el orden en que se quiere ver; tienen que ser colores de la hoja. Si falta, <code>make</code> enseña los más usados. <code>read</code> solo la devuelve cuando es una elegida.</p>
 <p class="muted">Los nombres de los dibujos de una fila (5.7): <code>{"name": "items", "names": ["sword", "_", "brass_key"]}</code>. Al leer, cada frame con nombre se guarda con él (<code>items/sword.png</code>).</p>
 <p class="muted">La última edición (5.6) la pone <code>make</code> con la hora actual. Para fijarla, <code>"edited": "2026-11-24 09:30"</code> (UTC); con <code>"edited": null</code> no se escribe.</p>
 <p>Una entrada de <code>rows</code> por fila, en orden. <code>ms</code>: un número (todos los frames igual) o una lista
 (uno por frame); sin <code>ms</code>, la fila son imágenes sueltas. Una fila puede llevar su <code>"facing"</code> y su
 <code>"mirror"</code> (<code>{ "name": "walk_side", "ms": 110, "loop": "loop", "facing": "right", "mirror": "left" }</code>);
-la herramienta los escribe en las columnas <code>FACING</code> y <code>MIRROR</code> de la tabla. La paleta no se
-da: la herramienta la saca de los frames. <code>body</code> y <code>pivot</code> admiten <code>"auto"</code>: la herramienta mide el primer frame de la fila
+la herramienta los escribe en las columnas <code>FACING</code> y <code>MIRROR</code> de la tabla. <code>body</code> y <code>pivot</code> admiten <code>"auto"</code>: la herramienta mide el primer frame de la fila
 <code>idle</code> (o de la primera) y pone el apoyo en el centro de su base; si la figura lleva algo que sobresale,
 mejor darlos a mano (<a href="#z-subject">5.3</a>). <code>agents</code>: las indicaciones de la zona
 <code>AGENTS</code>, en listas <code>implement</code>, <code>extend</code> y <code>note</code>. El número de frames lo cuenta la herramienta. Ese
@@ -528,6 +561,8 @@ cambiar y volver a generar.</p>
 <p>O recortar antes con <code>spritevpg.py read</code> (sección 8).</p>
 
 <h2 id="futuro"><span class="n">10</span>Versiones y lo que queda fuera</h2>
+<p><strong>2.6</strong> (25-12-2026) añade la columna <code>EVENTS</code> (5.1), con lo que pasa en un frame concreto
+de una animación; un lector anterior la salta, como cualquier columna que no conoce. El ejemplo es nuevo.</p>
 <p><strong>2.5</strong> (26-11-2026): la paleta son los colores más relevantes, que elige y ordena el autor; los
 más usados y el orden en cadena pasan a ser lo que se hace cuando nadie los ha elegido (5.4).</p>
 <p><strong>2.4</strong> (25-11-2026): la paleta se ordena en cadena, cada color junto al más parecido, en lugar de
@@ -544,8 +579,7 @@ fila; un lector anterior la salta, como cualquier zona que no conoce.</p>
 opcionales, columnas de la tabla o zonas. Un lector <span class="kw">DEBE</span> saltarse los datos, las columnas y las
 zonas que no conoce, así que un lector 2.0 seguirá leyendo esas hojas. La barra final dice la versión con la que se
 escribió cada una.</p>
-<p><strong>Quedan para versiones posteriores</strong>: los eventos por frame (un paso, el golpe; serán columnas de la
-tabla), el papel de cada color y las variantes (qué colores son la piel o la ropa y cuáles se pueden cambiar), las
+<p><strong>Quedan para versiones posteriores</strong>: el papel de cada color y las variantes (qué colores son la piel o la ropa y cuáles se pueden cambiar), las
 cajas de colisión y de golpe, los puntos de enganche y los estados de objetos y construcciones. Mientras tanto, lo que
 haga falta se cuenta en <code>AGENTS</code>.</p>
 
@@ -562,7 +596,7 @@ haga falta se cuenta en <code>AGENTS</code>.</p>
 
 </main>
 </div>
-<footer>SpriteVPG 2.5 · <a href="/">Varial Gate</a> · Especificación y fuente de uso libre; el ejemplo, CC BY 4.0.</footer>
+<footer>SpriteVPG 2.6 · <a href="/">Varial Gate</a> · Especificación y fuente de uso libre; el ejemplo, CC BY 4.0.</footer>
 </div>
 </body>
 </html>

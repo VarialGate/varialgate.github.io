@@ -1,6 +1,6 @@
 ---
 name: spritevpg
-description: Entender, recortar, validar, generar y ampliar sprite patterns SpriteVPG (Sprite Varial Pixel Gen) — hojas de sprites PNG con los frames limpios desde la esquina de arriba a la izquierda, una animación por fila con sus datos a la derecha en una tabla (nombre, frames, ms por frame, reproducción) cuyas cabeceras «NAME FRAMES MS/FRAME PLAY» van debajo de la última fila, y debajo las zonas SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (los colores con su código) y, opcionalmente, AGENTS (indicaciones IMPLEMENT y EXTEND para una IA), y una barra final con «SPRITEVPG 2.5» (y, a su derecha, la fecha de la última edición) y, debajo, «VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG». Úsalo cuando aparezca un fichero *.spritevpg.png o una hoja de sprites con ese aspecto, o cuando se pida crear, leer, importar en un motor, recortar, animar o añadir animaciones a una hoja de sprites en este formato.
+description: Entender, recortar, validar, generar y ampliar sprite patterns SpriteVPG (Sprite Varial Pixel Gen) — hojas de sprites PNG con los frames limpios desde la esquina de arriba a la izquierda, una animación por fila con sus datos a la derecha en una tabla (nombre, frames, ms por frame, reproducción y, si los hay, los eventos: en qué frame golpea o pisa) cuyas cabeceras «NAME FRAMES MS/FRAME PLAY» van debajo de la última fila, y debajo las zonas SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (los colores con su código) y, opcionalmente, AGENTS (indicaciones IMPLEMENT y EXTEND para una IA), y una barra final con «SPRITEVPG 2.6» (y, a su derecha, la fecha de la última edición) y, debajo, «VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG». Úsalo cuando aparezca un fichero *.spritevpg.png o una hoja de sprites con ese aspecto, o cuando se pida crear, leer, importar en un motor, recortar, animar o añadir animaciones a una hoja de sprites en este formato.
 ---
 
 # SpriteVPG: sprite patterns
@@ -15,16 +15,20 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   cabeceras debajo de la última. Cada valor empieza en la columna de su cabecera; `-` es «no tiene».
 
   ```
-  IDLE    2       400            LOOP
-  WALK    6       110            LOOP
-  ATTACK  4       80 120 90 160  ONCE
-  NAME    FRAMES  MS/FRAME       PLAY
+  IDLE    2       400               LOOP  -
+  WALK    6       110               LOOP  STEP:1 STEP:4
+  ATTACK  5       180 60 120 90 90  ONCE  HIT:2
+  NAME    FRAMES  MS/FRAME          PLAY  EVENTS
   ```
 
   `MS/FRAME`: un número (todos igual) o uno por frame. `PLAY`: `LOOP` (en bucle), `ONCE` (una vez, se queda en el
   último frame) o `STILL` (imágenes sueltas, no una animación; `MS/FRAME` es `-`). Si alguna fila lo necesita hay
-  dos columnas más, `FACING` y `MIRROR`. Con frames de menos de 8 px de alto la tabla va en una zona `ANIMATIONS`,
+  más columnas: `FACING`, `MIRROR` y `EVENTS`. Con frames de menos de 8 px de alto la tabla va en una zona `ANIMATIONS`,
   la primera bajo los frames.
+- **Eventos** (columna `EVENTS`, desde la 2.6): lo que pasa en el juego en un frame concreto, `NOMBRE:frame`, separados
+  por un espacio. `HIT:2` es «al empezar a verse el segundo frame de la fila, el golpe hace daño». Los frames se
+  cuentan **desde 1** (en código, el índice es uno menos) y, con `LOOP`, ocurre en cada vuelta. Nombres recomendados:
+  `hit`, `step`, `shoot`, `jump`, `land`. Ignora los que no conozcas.
 - **Direcciones.** `SUBJECT` dice hacia dónde mira la hoja (`FACING`) y, con `MIRROR: LEFT`, que volteada en
   horizontal sirve para ese lado. Una fila que mira a otro sitio lo dice en su columna `FACING`, y si se voltea, en
   `MIRROR` (`NONE` si esa fila no se voltea aunque la hoja sí). Una fila con `FACING` propio no hereda el `MIRROR` de
@@ -45,7 +49,7 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
 - **`AGENTS`** (opcional): las indicaciones del autor para la IA que trabaje con esta hoja, una por línea, texto
   libre, cada una con su etiqueta:
   - `IMPLEMENT:` qué debe programar quien use la hoja en un juego o una app: efectos que añade la
-    aplicación (sombra, brillo, parpadeo), en qué frame pasa algo;
+    aplicación (sombra, brillo, parpadeo), qué hacer cuando ocurre un evento;
   - `EXTEND:` qué respetar al ampliarla: estilo, proporciones, lo que no debe cambiar;
   - `NOTE:` cualquier otra cosa.
 - **`NAMES`** (opcional, la primera zona bajo los frames): el nombre de cada dibujo de una fila, para colecciones
@@ -53,7 +57,7 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   después, un nombre por celda en el orden de las columnas; `_` es «sin nombre»). Son únicos en toda la hoja. En
   el JSON, `"names": ["sword", "wooden_shield", "_", "brass_key"]` en la fila; `read` guarda cada frame con su
   nombre.
-- **Barra final**, en dos líneas: `SPRITEVPG 2.5` y, debajo, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. En la primera, a la derecha, puede ir la última edición de la hoja: `2026-11-24 09:30 UTC` (en el JSON, `"edited": "2026-11-24 09:30"`). `make` pone la hora actual si el JSON no trae `edited`; al modificar una hoja, quita o actualiza ese dato para que la fecha sea la del cambio.
+- **Barra final**, en dos líneas: `SPRITEVPG 2.6` y, debajo, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. En la primera, a la derecha, puede ir la última edición de la hoja: `2026-11-24 09:30 UTC` (en el JSON, `"edited": "2026-11-24 09:30"`). `make` pone la hora actual si el JSON no trae `edited`; al modificar una hoja, quita o actualiza ese dato para que la fecha sea la del cambio.
 - Texto en mayúsculas con la fuente SpriteVPG 4×6, en celdas de 5×8 px, tinta `#1F2A44` sobre papel `#F3EEDD`. Lo
   leído vuelve en mayúsculas.
 
@@ -87,8 +91,10 @@ JPEG ni con imágenes reescaladas con suavizado.
   (`walk/0.png`…), un GIF por animación y `<nombre>.card.json` (los datos leídos, listos para volver a pasárselos a
   `make`).
 - **Sigue las indicaciones `IMPLEMENT` de la zona `AGENTS`** (las da `info` como «Al usarla en una app»): implementa en el
-  código los efectos que pidan (sombra, brillo, golpe en tal frame). Si alguna no se puede cumplir en
+  código los efectos que pidan (sombra, brillo, sacudida al golpear). Si alguna no se puede cumplir en
   ese motor, dilo; no la ignores en silencio.
+- **Eventos:** engancha cada uno a su frame (en Godot, una pista de método en `AnimationPlayer` o la señal
+  `frame_changed`; en Unity, un `AnimationEvent`), no a un temporizador aparte. No los pongas tú si la hoja no los trae.
 - **Direcciones:** usa la fila cuyo `FACING` (el suyo o el de `SUBJECT`) es la dirección que necesitas; si no hay,
   la fila cuyo `MIRROR` lo es, dibujada volteada en horizontal alrededor del `PIVOT`.
 - Si la hoja lleva `PIVOT`, coloca cada frame por ese punto (no por la esquina de la celda); y si lleva `BODY`, usa
@@ -112,12 +118,12 @@ JPEG ni con imágenes reescaladas con suavizado.
 
    ```json
    { "name": "Caballero azul", "kind": "character", "view": "side", "facing": "right", "mirror": "left",
-     "description": "Caballero con armadura azul, espada y escudo",
+     "description": "Caballero con armadura azul, penacho rojo y espada",
      "agents": { "implement": [ "Añadir una sombra elíptica bajo los pies." ],
-                 "extend": [ "Contorno oscuro de 1 px, tres tonos de azul, luz arriba a la izquierda." ] },
-     "frame": { "w": 32, "h": 32 }, "body": "auto", "pivot": "auto",
+                 "extend": [ "Contorno oscuro de 1 px, cuatro tonos de azul, luz arriba a la derecha." ] },
+     "frame": { "w": 48, "h": 48 }, "body": "auto", "pivot": "auto",
      "rows": [ { "name": "idle", "ms": 400, "loop": "loop" },
-               { "name": "attack", "ms": [80, 120, 90, 160], "loop": "once" },
+               { "name": "attack", "ms": [180, 60, 120, 90, 90], "loop": "once", "events": { "hit": [2] } },
                { "name": "items" } ] }
    ```
 
@@ -127,13 +133,16 @@ JPEG ni con imágenes reescaladas con suavizado.
    dirección contraria en horizontal de `facing`, si el dibujo sirve volteado. Con varias direcciones, cada fila
    lleva la suya: `{ "name": "walk_up", "ms": 110, "loop": "loop", "facing": "up" }`,
    `{ "name": "walk_side", …, "facing": "right", "mirror": "left" }` (la herramienta lo escribe en las columnas `FACING` y
-   `MIRROR` de la tabla). No lo repitas en `agents`. La paleta no se da: la herramienta la saca de los frames;
-   si pasan de 32 colores solo escribe cuántos son, así que conviene reducirlos antes.
+   `MIRROR` de la tabla). No lo repitas en `agents`.
+   `events`: en qué frames pasa algo, contando desde 1: `{"step": [1, 4]}`. Ponlos cuando se vean en el dibujo (el
+   frame en que la espada llega, en el que apoya el pie); si dudas, pregúntalo.
+   `palette` es opcional: los colores más importantes, en el orden en que deben verse, 32 como mucho y de la hoja. Sin
+   ella, la herramienta enseña los más usados.
    `body` y `pivot`: con `"auto"` la herramienta mide el primer frame de la fila `idle` (o de la primera) y pone el
    apoyo en el centro de su base. `body` es el **cuerpo quieto sin lo que sobresale** (arma, lanza, capa, efecto): si
-   la figura lleva algo así, dalo a mano (`{"x":5,"y":0,"w":21,"h":32}` y `{"x":15,"y":31}`).
+   la figura lleva algo así, dalo a mano (`{"x":5,"y":16,"w":18,"h":32}` y `{"x":14,"y":47}`).
    `agents`: lo que tendría que saber otra IA y no está en los datos. En `implement`, lo que debe programar quien
-   la use (efectos que añade la aplicación, en qué frame pasa algo); en `extend`, el estilo (contorno, tonos, luz),
+   la use (efectos que añade la aplicación, qué hacer cuando ocurre un evento); en `extend`, el estilo (contorno, tonos, luz),
    las proporciones y lo que no debe cambiar. Pocas líneas, concretas. No repitas la vista ni el tamaño. Si nombras
    un frame, cuenta desde 1 y mejor con palabras («el tercer frame»).
 3. `make hoja.png datos.json -o <nombre>.spritevpg.png --preview 4`. Enseña la copia `@4x`, y entrégala siempre
@@ -172,5 +181,5 @@ JPEG ni con imágenes reescaladas con suavizado.
 - Lo leído vuelve en mayúsculas (nombre, descripción, indicaciones): no dependas de mayúsculas y minúsculas. En un
   texto, «el frame 3» es el tercero de su fila.
 - PNG siempre; nunca JPEG. Ampliar solo a escala entera y sin suavizado.
-- El formato 2.x solo lleva esto. Sáltate las zonas y las columnas de la tabla que no conozcas. Cajas de colisión y eventos por frame no forman parte: si hacen falta,
-  pregúntalos; no los inventes.
+- El formato 2.x solo lleva esto. Sáltate las zonas y las columnas de la tabla que no conozcas. Las cajas de golpe por frame no forman parte: si
+  hacen falta, pregúntalas; no las inventes.

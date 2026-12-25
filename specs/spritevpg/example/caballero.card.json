@@ -4,53 +4,25 @@
   "view": "side",
   "facing": "right",
   "mirror": "left",
-  "description": "Caballero con armadura azul, espada y escudo",
-  "edited": "2026-11-24 09:30",
-  "frame": {
-    "w": 32,
-    "h": 32
-  },
-  "body": {
-    "x": 5,
-    "y": 0,
-    "w": 21,
-    "h": 32
-  },
-  "pivot": {
-    "x": 15,
-    "y": 31
-  },
+  "description": "Caballero con armadura azul, penacho rojo y espada",
+  "edited": "2026-12-25 09:30",
+  "frame": { "w": 48, "h": 48 },
+  "body": { "x": 5, "y": 16, "w": 18, "h": 32 },
+  "pivot": { "x": 14, "y": 47 },
   "rows": [
-    {
-      "name": "idle",
-      "ms": 400,
-      "loop": "loop"
-    },
-    {
-      "name": "walk",
-      "ms": 110,
-      "loop": "loop"
-    },
-    {
-      "name": "attack",
-      "ms": [
-        80,
-        120,
-        90,
-        160
-      ],
-      "loop": "once"
-    }
+    { "name": "idle", "ms": 400, "loop": "loop" },
+    { "name": "walk", "ms": 110, "loop": "loop", "events": { "step": [1, 4] } },
+    { "name": "attack", "ms": [180, 60, 120, 90, 90], "loop": "once", "events": { "hit": [2] } }
   ],
   "agents": {
     "implement": [
       "Añadir una sombra elíptica bajo los pies.",
-      "En attack, el golpe hace daño en el tercer frame."
+      "En HIT, parar la animación 60 ms y sacudir un poco la cámara."
     ],
     "extend": [
-      "Contorno oscuro de 1 px, tres tonos de azul, luz arriba a la izquierda.",
-      "Figura de 4 cabezas de alto; los pies, sobre la última fila del frame.",
-      "Espada en la mano derecha y escudo con cruz blanca en la izquierda."
+      "Contorno oscuro de 1 px, cuatro tonos de azul, luz arriba a la derecha.",
+      "Cuerpo de 32 px de alto; los pies, sobre la última fila del frame.",
+      "Espada en la mano derecha; el penacho, rojo y dorado, se ve siempre."
     ]
   }
 }

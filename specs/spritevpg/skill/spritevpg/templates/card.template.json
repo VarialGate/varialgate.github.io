@@ -20,12 +20,15 @@
     {
       "name": "walk",
       "ms": 120,
-      "loop": "loop"
+      "loop": "loop",
+      "events": {
+        "step": [1, 4]
+      }
     }
   ],
   "agents": {
     "implement": [
-      "Lo que debe hacer el código que use la hoja: efectos que añade la aplicación, en qué frame pasa algo (contando desde 1)."
+      "Lo que debe hacer el código que use la hoja: efectos que añade la aplicación, qué hacer cuando ocurre un evento."
     ],
     "extend": [
       "Estilo: contorno, tonos por color, dirección de la luz.",
