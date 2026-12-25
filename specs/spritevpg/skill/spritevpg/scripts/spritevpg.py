@@ -114,10 +114,10 @@ HFLIP = {'left': 'right', 'right': 'left', 'down-left': 'down-right', 'down-righ
          'up-left': 'up-right', 'up-right': 'up-left'}
 
 # ---------------------------------------------------------------- ficha -----
-# {"format": "spritevpg", "version": "1.0", "name": "Caballero azul",
+# {"format": "spritevpg", "version": "1.0", "name": "Robot",
 #  "kind": "character", "view": "side", "facing": "right",        (opcionales)
 #  "mirror": "left",            (opcional, 1.1: volteada sirve para ese lado)
-#  "description": "Caballero con armadura azul…",                 (opcional)
+#  "description": "Robot blanco pequeño…",                 (opcional)
 #  "agents": {"implement": ["Voltear para la izquierda…"],         (opcional)
 #             "extend": ["Contorno oscuro de 1 px…"]},
 #  "body": {"x": 5, "y": 0, "w": 21, "h": 32} o "auto",            (opcional)

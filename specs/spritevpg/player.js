@@ -1,13 +1,15 @@
 // El reproductor de la portada: anima el ejemplo con sus propios ficheros
-// (example/caballero.sheet.png y caballero.card.json), sin datos repetidos aquí.
+// (la hoja y los datos de example/), sin repetirlos aquí. Los textos, en los
+// data-* de .player, según el idioma de la página.
 (async () => {
+  const base = new URL('example/', document.currentScript.src);
   const box = document.querySelector('.player');
   const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
   const tag = box.querySelector('.event'), table = box.querySelector('.rows');
   const toggle = box.querySelector('.bar button'), count = box.querySelector('.count');
-  const card = await (await fetch('example/caballero.card.json')).json();
+  const card = await (await fetch(new URL(`${box.dataset.card}.card.json`, base))).json();
   const img = new Image();
-  img.src = 'example/caballero.sheet.png';
+  img.src = new URL('robot.sheet.png', base);
   await img.decode();
   const { w, h } = card.frame, columns = img.width / w;
   canvas.width = w; canvas.height = h;
@@ -73,7 +75,7 @@
     const row = rows[cur];
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(img, frame * w, cur * h, w, h, 0, 0, w, h);
-    count.textContent = `Frame ${frame + 1} de ${row.frames}`;
+    count.textContent = box.dataset.count.replace('{n}', frame + 1).replace('{t}', row.frames);
     row.msEl.forEach((e, i) => e.classList.toggle('on', row.msEl.length > 1 && i === frame));
     const now = row.events.filter(e => e[1] === frame + 1).map(e => e[0]);
     row.evEl.forEach((e, i) => e.classList.toggle('on', row.events[i][1] === frame + 1));
@@ -88,7 +90,7 @@
     // ONCE se queda en el último frame; aquí, un segundo, y vuelve a empezar.
     timer = setTimeout(() => { frame = (frame + 1) % row.frames; next(); }, row.ms[frame] + (last && row.loop === 'once' ? 1000 : 0));
   };
-  const label = () => { toggle.textContent = playing ? 'Parar' : 'Animar'; };
+  const label = () => { toggle.textContent = playing ? box.dataset.stop : box.dataset.play; };
   function start(r) {
     rows[cur].msEl.concat(rows[cur].evEl).forEach(e => e.classList.remove('on'));
     cur = r; frame = 0;
@@ -98,5 +100,5 @@
   }
   toggle.onclick = () => { playing = !playing; label(); next(); };
   label();
-  start(Math.max(0, rows.findIndex(r => r.name === 'walk')));
-})().catch(() => document.querySelector(".player").remove());
+  start(Math.max(0, rows.findIndex(r => r.name === 'run')));
+})().catch(() => document.querySelector('.player').remove());

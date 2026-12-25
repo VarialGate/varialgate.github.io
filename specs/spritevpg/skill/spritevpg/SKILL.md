@@ -15,10 +15,12 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   cabeceras debajo de la última. Cada valor empieza en la columna de su cabecera; `-` es «no tiene».
 
   ```
-  IDLE    2       400               LOOP  -
-  WALK    6       110               LOOP  STEP:1 STEP:4
-  ATTACK  5       180 60 120 90 90  ONCE  HIT:2
-  NAME    FRAMES  MS/FRAME          PLAY  EVENTS
+  IDLE    5       420 120 300 90 140    LOOP  -
+  RUN     6       80                    LOOP  STEP:1 STEP:4
+  JUMP    6       130 70 150 90 90 100  ONCE  JUMP:2 LAND:5
+  ATTACK  6       80 180 60 120 70 90   ONCE  HIT:3
+  HURT    5       80 110 300 130 110    ONCE  -
+  NAME    FRAMES  MS/FRAME              PLAY  EVENTS
   ```
 
   `MS/FRAME`: un número (todos igual) o uno por frame. `PLAY`: `LOOP` (en bucle), `ONCE` (una vez, se queda en el
@@ -26,7 +28,7 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   más columnas: `FACING`, `MIRROR` y `EVENTS`. Con frames de menos de 8 px de alto la tabla va en una zona `ANIMATIONS`,
   la primera bajo los frames.
 - **Eventos** (columna `EVENTS`, desde la 2.6): lo que pasa en el juego en un frame concreto, `NOMBRE:frame`, separados
-  por un espacio. `HIT:2` es «al empezar a verse el segundo frame de la fila, el golpe hace daño». Los frames se
+  por un espacio. `HIT:3` es «al empezar a verse el tercer frame de la fila, el golpe hace daño». Los frames se
   cuentan **desde 1** (en código, el índice es uno menos) y, con `LOOP`, ocurre en cada vuelta. Nombres recomendados:
   `hit`, `step`, `shoot`, `jump`, `land`. Ignora los que no conozcas.
 - **Direcciones.** `SUBJECT` dice hacia dónde mira la hoja (`FACING`) y, con `MIRROR: LEFT`, que volteada en
@@ -117,13 +119,13 @@ JPEG ni con imágenes reescaladas con suavizado.
    de pasarle los datos: el formato es la imagen, y no hay que entregarlo con ella.
 
    ```json
-   { "name": "Caballero azul", "kind": "character", "view": "side", "facing": "right", "mirror": "left",
-     "description": "Caballero con armadura azul, penacho rojo y espada",
-     "agents": { "implement": [ "Añadir una sombra elíptica bajo los pies." ],
-                 "extend": [ "Contorno oscuro de 1 px, cuatro tonos de azul, luz arriba a la derecha." ] },
-     "frame": { "w": 48, "h": 48 }, "body": "auto", "pivot": "auto",
-     "rows": [ { "name": "idle", "ms": 400, "loop": "loop" },
-               { "name": "attack", "ms": [180, 60, 120, 90, 90], "loop": "once", "events": { "hit": [2] } },
+   { "name": "Robot", "kind": "character", "view": "side", "facing": "right", "mirror": "left",
+     "description": "Robot blanco pequeño con una pantalla por cara, antena roja y un puño con muelle",
+     "agents": { "implement": [ "En hit, parar la animación 60 ms y sacudir un poco la cámara." ],
+                 "extend": [ "Contorno oscuro de 1 px, luz arriba a la izquierda, 10 colores como mucho." ] },
+     "frame": { "w": 40, "h": 40 }, "body": "auto", "pivot": "auto",
+     "rows": [ { "name": "idle", "ms": [420, 120, 300, 90, 140], "loop": "loop" },
+               { "name": "attack", "ms": [80, 180, 60, 120, 70, 90], "loop": "once", "events": { "hit": [3] } },
                { "name": "items" } ] }
    ```
 
@@ -135,7 +137,7 @@ JPEG ni con imágenes reescaladas con suavizado.
    `{ "name": "walk_side", …, "facing": "right", "mirror": "left" }` (la herramienta lo escribe en las columnas `FACING` y
    `MIRROR` de la tabla). No lo repitas en `agents`.
    `events`: en qué frames pasa algo, contando desde 1: `{"step": [1, 4]}`. Ponlos cuando se vean en el dibujo (el
-   frame en que la espada llega, en el que apoya el pie); si dudas, pregúntalo.
+   frame en que el golpe llega, en el que apoya el pie); si dudas, pregúntalo.
    `palette` es opcional: los colores más importantes, en el orden en que deben verse, 32 como mucho y de la hoja. Sin
    ella, la herramienta enseña los más usados.
    `body` y `pivot`: con `"auto"` la herramienta mide el primer frame de la fila `idle` (o de la primera) y pone el

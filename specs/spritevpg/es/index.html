@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpriteVPG: la hoja de sprites que se explica sola</title>
+<meta name="description" content="Hojas de sprites PNG que llevan escrito en los márgenes cómo se cortan, cómo se animan, qué son y con qué colores están hechas.">
+<meta name="theme-color" content="#cfe1f5">
+<link rel="canonical" href="https://varialgate.github.io/specs/spritevpg/es/">
+<link rel="alternate" hreflang="en" href="https://varialgate.github.io/specs/spritevpg/">
+<link rel="alternate" hreflang="es" href="https://varialgate.github.io/specs/spritevpg/es/">
+<link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/">
+<meta property="og:title" content="SpriteVPG: la hoja de sprites que se explica sola">
+<meta property="og:description" content="Hojas de sprites PNG que llevan escrito en los márgenes cómo se cortan, cómo se animan, qué son y con qué colores están hechas.">
+<meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot-es.spritevpg@4x.png">
+<link rel="stylesheet" href="../spritevpg.css">
+</head>
+<body>
+<div class="bench view">
+<div class="wrap">
+<header class="top">
+  <a class="home" href="/">Varial Gate</a>
+  <nav><a href="./" aria-current="page">Qué es</a><a href="spec.html">Especificación</a><a href="./#descargas">Descargas</a><a class="lang" href="../" lang="en" hreflang="en">English</a></nav>
+</header>
+<section class="hero">
+  <div>
+    <h1>La hoja de sprites que se explica sola</h1>
+    <p class="lead">SpriteVPG es un PNG normal con los frames limpios desde la esquina. En los márgenes lleva escrito
+    cómo se corta, cómo se anima, qué es y con qué colores está hecho.</p>
+    <p>No hay un segundo fichero que perder ni metadatos que se borren al compartirla. La entiende una persona o una IA
+    con solo mirarla, y un programa la lee sin equivocarse.</p>
+    <p><a class="button" href="spec.html">Leer la especificación</a></p>
+  </div>
+  <noscript><img src="../example/robot.sheet.png" width="480" height="400" style="max-width:100%;image-rendering:pixelated" alt="Los frames del robot de ejemplo"></noscript>
+  <div class="player" data-card="robot-es" data-play="Animar" data-stop="Parar" data-count="Frame {n} de {t}">
+    <div class="stage"><canvas width="40" height="40" role="img" aria-label="El robot de ejemplo, animado"></canvas><svg viewBox="0 0 40 40" aria-hidden="true"></svg><span class="event" aria-hidden="true"></span></div>
+    <table class="rows" aria-label="Animaciones del ejemplo: elige una"></table>
+    <div class="bar"><span class="count"></span><button type="button">Parar</button></div>
+  </div>
+</section>
+
+<h2 id="partes">Todo va en la imagen</h2>
+<p>Este es el fichero del robot de arriba, ampliado. Toca una parte para ver sus reglas.</p>
+<figure>
+<div class="map">
+  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
+  <a href="spec.html#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:44.64%"></a>
+  <a href="spec.html#z-rows" data-n="2" aria-label="Tabla de animaciones" style="left:45.00%;top:0.00%;width:55.00%;height:48.88%"></a>
+  <a href="spec.html#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:49.78%;width:49.44%;height:22.32%"></a>
+  <a href="spec.html#z-subject" data-n="4" aria-label="SUBJECT" style="left:49.81%;top:49.78%;width:50.19%;height:22.32%"></a>
+  <a href="spec.html#z-palette" data-n="5" aria-label="PALETTE" style="left:0.00%;top:72.99%;width:100.00%;height:8.04%"></a>
+  <a href="spec.html#z-agents" data-n="6" aria-label="AGENTS" style="left:0.00%;top:81.92%;width:100.00%;height:13.39%"></a>
+  <a href="spec.html#barra" data-n="7" aria-label="Barra final" style="left:0.00%;top:96.21%;width:100.00%;height:3.79%"></a>
+</div>
+</figure>
+<ol class="parts">
+  <li><span class="k">1</span><div><strong>Frames.</strong> Una rejilla sin márgenes desde <code>0,0</code>, con una animación por fila. Cualquier motor la corta tal cual.</div></li>
+  <li><span class="k">2</span><div><strong>Tabla.</strong> Junto a cada fila: su nombre, cuántos frames tiene, cuánto dura cada uno, si se repite y en cuál golpea o pisa.</div></li>
+  <li><span class="k">3</span><div><strong>SHEET.</strong> El tamaño de frame, la rejilla y el punto de apoyo.</div></li>
+  <li><span class="k">4</span><div><strong>SUBJECT.</strong> Qué es, desde dónde se ve, hacia dónde mira y si se puede voltear.</div></li>
+  <li><span class="k">5</span><div><strong>PALETTE.</strong> Los colores principales, con su código exacto.</div></li>
+  <li><span class="k">6</span><div><strong>AGENTS.</strong> Lo que el autor pide a la IA que use la hoja en un juego o le añada animaciones.</div></li>
+  <li><span class="k">7</span><div><strong>Barra final.</strong> La versión, la última edición y la dirección de estas reglas.</div></li>
+</ol>
+</div>
+</div>
+<div class="wrap">
+
+<h2 id="usar">Cómo se usa</h2>
+<div class="uses">
+  <div><h3>Usarla en un motor</h3><p>Corta por tamaño de frame, sin desplazamiento ni separación. Así se hace en <a href="spec.html#motores">Unity, Godot, Tiled y Aseprite</a>.</p></div>
+  <div><h3>Que una IA la entienda o la amplíe</h3><p>Dale la imagen ampliada ×4 o, mejor, instálale la <a href="../skill/spritevpg.zip" download>skill</a>.</p></div>
+  <div><h3>Crear una</h3><p>Con la <a href="spec.html#herramienta">herramienta de Python</a>, a partir de tu hoja y un JSON pequeño.</p></div>
+  <div><h3>Escribir tu propio lector</h3><p>Son <a href="spec.html#leer">seis pasos</a>: el texto va en celdas fijas y se reconoce comparando píxeles.</p></div>
+</div>
+
+</div>
+<section class="downloads"><div class="wrap">
+<h2 id="descargas">Descargas</h2>
+<div class="table-scroll"><table>
+<tr><th>Fichero</th><th>Qué es</th></tr>
+<tr><td><a href="../example/robot-es.spritevpg.png">robot-es.spritevpg.png</a> (<a href="../example/robot-es.spritevpg@4x.png">×4</a>)</td><td>El ejemplo. También <a href="../example/robot.sheet.png">su hoja limpia</a> y <a href="../example/robot-es.card.json">sus datos</a>.</td></tr>
+<tr><td><a href="../skill/spritevpg/scripts/spritevpg.py">spritevpg.py</a></td><td>La herramienta: genera, lee y comprueba. Python 3 y Pillow.</td></tr>
+<tr><td><a href="../skill/spritevpg.zip" download>spritevpg.zip</a></td><td>Skill para asistentes de IA, con la herramienta dentro. <a href="../skill/spritevpg/SKILL.html">Leerla</a>.</td></tr>
+<tr><td><a href="../font/spritevpg-4x6.ttf" download>spritevpg-4x6.ttf</a></td><td>La fuente de los márgenes, con <a href="../font/LICENCIA.txt">licencia SIL OFL 1.1</a>.</td></tr>
+</table></div>
+</div></section>
+<div class="wrap">
+<footer>SpriteVPG 2.6, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="../font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
+</div>
+<script src="../lang.js"></script>
+<script src="../player.js"></script>
+</body>
+</html>

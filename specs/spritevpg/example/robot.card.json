@@ -1,0 +1,71 @@
+{
+  "name": "Robot",
+  "kind": "character",
+  "view": "side",
+  "facing": "right",
+  "mirror": "left",
+  "description": "Small white robot with a screen for a face, a red antenna and a spring fist",
+  "edited": "2026-12-25 13:05",
+  "frame": {
+    "w": 40,
+    "h": 40
+  },
+  "body": {
+    "x": 9,
+    "y": 16,
+    "w": 15,
+    "h": 24
+  },
+  "pivot": {
+    "x": 16,
+    "y": 39
+  },
+  "rows": [
+    {
+      "name": "idle",
+      "ms": [420, 120, 300, 90, 140],
+      "loop": "loop"
+    },
+    {
+      "name": "run",
+      "ms": 80,
+      "loop": "loop",
+      "events": {
+        "step": [1, 4]
+      }
+    },
+    {
+      "name": "jump",
+      "ms": [130, 70, 150, 90, 90, 100],
+      "loop": "once",
+      "events": {
+        "jump": [2],
+        "land": [5]
+      }
+    },
+    {
+      "name": "attack",
+      "ms": [80, 180, 60, 120, 70, 90],
+      "loop": "once",
+      "events": {
+        "hit": [3]
+      }
+    },
+    {
+      "name": "hurt",
+      "ms": [80, 110, 300, 130, 110],
+      "loop": "once"
+    }
+  ],
+  "agents": {
+    "implement": [
+      "On hit, pause the animation for 60 ms and shake the camera slightly.",
+      "The jump is drawn inside the frame, about 8 px high; on jump, add only the extra height.",
+      "While running, move about 9 px per frame so the feet do not slide."
+    ],
+    "extend": [
+      "1 px dark outline, light from the upper left, at most 10 colours.",
+      "Moods are drawn with the eyes only; the antenna always follows the body with a delay."
+    ]
+  }
+}
