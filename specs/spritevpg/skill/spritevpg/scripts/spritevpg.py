@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
-"""SpriteVPG: genera, lee y comprueba sprite patterns.
+"""SpriteVPG: makes, reads and checks sprite patterns.
 
-Un sprite pattern es una hoja de sprites PNG con los frames limpios desde la
-esquina de arriba a la izquierda y una animación por fila. A la derecha de
-cada fila, en su misma altura, van sus datos en columnas (nombre, frames, ms
-por frame, reproducción y, si hace falta, dirección, volteo y eventos), con las
-cabeceras debajo de la última fila. Debajo van las zonas con título: SHEET
-(nombre, tamaño de frame, rejilla y pivote), SUBJECT (tipo, vista, hacia dónde
-mira, si se voltea, descripción y cuerpo), PALETTE (los colores de la hoja) y,
-opcionalmente, AGENTS (lo que debe hacer una IA al usar la hoja en una app y
-al ampliarla); y una barra final con la versión y la dirección de la
-especificación: https://varialgate.github.io/specs/spritevpg/
+A sprite pattern is a PNG sprite sheet with clean frames from the top left
+corner, one animation per row. To the right of each row, level with it, its
+data sits in columns (name, frames, ms per frame, playback and, if needed,
+direction, mirror and events), with the headers below the last row. Below come
+the titled zones: SHEET (name, frame size, grid and pivot), SUBJECT (kind,
+view, where it faces, whether it can be flipped, description and body),
+PALETTE (the colours of the sheet) and, optionally, AGENTS (what an AI must do
+when using the sheet in an app and when extending it); and a footer bar with
+the version and the address of the specification:
+https://varialgate.github.io/specs/spritevpg/
 
-Uso:
-  spritevpg.py make  HOJA.png DATOS.json -o PATRON.png [--preview 4]
-  spritevpg.py read  PATRON.png -o CARPETA [--gifs]
-  spritevpg.py info  PATRON.png
-  spritevpg.py validate PATRON.png
+Usage:
+  spritevpg.py make  SHEET.png DATA.json -o PATTERN.png [--preview 4]
+  spritevpg.py read  PATTERN.png -o FOLDER [--gifs]
+  spritevpg.py info  PATTERN.png
+  spritevpg.py validate PATTERN.png
 
-Solo necesita Pillow. Los datos se leen del propio dibujo (cada carácter cae
-en una celda fija y se reconoce comparando píxeles): funciona con PNG sin
-metadatos y con copias ampliadas a escala entera.
+Messages are in English, or in Spanish with --lang es or a Spanish locale.
+Los mensajes salen en español con --lang es o si el sistema está en español.
+
+It only needs Pillow. The data is read from the drawing itself (each character
+sits in a fixed cell and is recognised by comparing pixels): it works with
+PNGs without metadata and with copies enlarged by a whole factor.
 """
 import argparse, datetime, json, os, re, sys, unicodedata
 
@@ -28,6 +31,18 @@ from PIL import Image
 
 FORMAT, VERSION = 'spritevpg', '2.6'
 URL = 'varialgate.github.io/specs/spritevpg'      # lo que se escribe en la barra final
+
+# ---------------------------------------------------------------- idioma ----
+def system_lang():
+    """«es» si el sistema está en español; si no, «en»."""
+    env = next((os.environ[k] for k in ('LC_ALL', 'LC_MESSAGES', 'LANG') if os.environ.get(k)), '')
+    return 'es' if env.lower().startswith('es') else 'en'
+
+LANG = system_lang()               # `--lang` lo cambia
+
+def tr(en, es):
+    """Un mensaje, en el idioma elegido."""
+    return es if LANG == 'es' else en
 
 # ---------------------------------------------------------------- fuente ----
 # SpriteVPG 4x6: la misma tabla que la fuente TTF (font/spritevpg-4x6.ttf).
@@ -170,7 +185,8 @@ def frames_in_row(sheet, r, cols, fw, fh):
     for c in range(cols):
         if sheet.crop((c * fw, r * fh, (c + 1) * fw, (r + 1) * fh)).getbbox():
             if n != c:
-                raise SystemExit(f'Fila {r}: hay un hueco antes del frame de la columna {c}.')
+                raise SystemExit(tr(f'Row {r}: there is a gap before the frame in column {c}.',
+                                   f'Fila {r}: hay un hueco antes del frame de la columna {c}.'))
             n += 1
     return n
 
@@ -475,11 +491,13 @@ def read_card(path):
         if row_text(last[0], True).strip().startswith(norm(FORMAT) + ' ') and row_text(last[1], True).strip():
             break
     else:
-        raise SystemExit('No es un sprite pattern: falta la barra final «SPRITEVPG …».')
+        raise SystemExit(tr('Not a sprite pattern: the “SPRITEVPG …” footer bar is missing.',
+                           'No es un sprite pattern: falta la barra final «SPRITEVPG …».'))
     grid = decode_grid(img, k)
     version = row_text(grid[-2], True).split()[1]
     if int(version.split('.')[0]) != 2:
-        raise SystemExit(f'Versión {version}: esta herramienta lee SpriteVPG 2.x.')
+        raise SystemExit(tr(f'Version {version}: this tool reads SpriteVPG 2.x.',
+                           f'Versión {version}: esta herramienta lee SpriteVPG 2.x.'))
     return read_card_v2(img, k, grid), k
 
 EDITED = re.compile(r'(\d{4}-\d\d-\d\d \d\d:\d\d) UTC\s*$')
@@ -534,7 +552,7 @@ def read_card_v2(img, k, grid):
         end = min([rr for rr, c, _ in tabs if rr > r and c < c1] + [len(grid) - 2])
         zones[title] = [row_text(grid[rr][c0 + 1:c1]) for rr in range(r + 1, end)]
     if 'SHEET' not in zones:
-        raise SystemExit('Falta la zona SHEET.')
+        raise SystemExit(tr('The SHEET zone is missing.', 'Falta la zona SHEET.'))
     sh, su = tree(zones['SHEET']), tree(zones.get('SUBJECT', []))
     fw, fh = int(sh['FRAME']['WIDTH']), int(sh['FRAME']['HEIGHT'])
     cols, nrows = int(sh['GRID']['COLUMNS']), int(sh['GRID']['ROWS'])
@@ -580,7 +598,8 @@ def read_card_v2(img, k, grid):
         t = [x for x in zones.get('ANIMATIONS', []) if x.strip()]
         head, lines = (t[-1], t[:-1]) if t else ('', [])
     if len(lines) != nrows:
-        raise SystemExit(f'Hay {len(lines)} filas en la tabla para {nrows} filas de frames.')
+        raise SystemExit(tr(f'The table has {len(lines)} rows for {nrows} rows of frames.',
+                           f'Hay {len(lines)} filas en la tabla para {nrows} filas de frames.'))
     starts = [(m.start(), m.group()) for m in re.finditer(r'\S+', head)]
     for line in lines:
         v = {name: line[a:(starts[i + 1][0] if i + 1 < len(starts) else None)].strip()
@@ -621,7 +640,8 @@ def complete(card, sheet):
         have = {hexcode(c) for c in palette_of(sheet.crop((0, 0, cols * fw, nrows * fh)))}
         missing = [c for c in chosen if c not in have]
         if missing:
-            raise SystemExit('error: palette: la hoja no tiene ' + ', '.join(missing))
+            raise SystemExit(tr('error: palette: the sheet does not have ', 'error: palette: la hoja no tiene ')
+                             + ', '.join(missing))
         out['palette'] = chosen
     # La última edición: la que diga la ficha; si no dice nada, ahora. Con
     # "edited": null no se escribe.
@@ -711,132 +731,163 @@ def read(path, outdir, gifs=False):
 def validate(card):
     err = []
     if card.get('format') != FORMAT:
-        err.append('format debe ser "spritevpg"')
+        err.append(tr('format must be "spritevpg"', 'format debe ser "spritevpg"'))
     if not str(card.get('name', '')).strip():
-        err.append('falta name')
+        err.append(tr('name is missing', 'falta name'))
     if card.get('palette'):
         pal = card['palette']
         if len(pal) > PALETTE_MAX:
-            err.append(f'palette: {PALETTE_MAX} colores como mucho')
+            err.append(tr(f'palette: {PALETTE_MAX} colours at most', f'palette: {PALETTE_MAX} colores como mucho'))
         if len(set(pal)) != len(pal):
-            err.append('palette: hay colores repetidos')
+            err.append(tr('palette: there are repeated colours', 'palette: hay colores repetidos'))
         if any(not re.fullmatch(r'#[0-9A-F]{6}', str(c)) for c in pal):
-            err.append('palette: cada color es #RRGGBB, en mayúsculas')
+            err.append(tr('palette: each colour is #RRGGBB, in capitals', 'palette: cada color es #RRGGBB, en mayúsculas'))
     if card.get('edited'):
         try:
             datetime.datetime.strptime(str(card['edited']), '%Y-%m-%d %H:%M')
         except ValueError:
-            err.append('edited debe ser "AAAA-MM-DD HH:MM" (UTC)')
+            err.append(tr('edited must be "YYYY-MM-DD HH:MM" (UTC)', 'edited debe ser "AAAA-MM-DD HH:MM" (UTC)'))
     for key, known in (('kind', KINDS), ('view', VIEWS), ('facing', DIRS)):
         if card.get(key) and card[key] not in known:
-            err.append(f'{key} no válido: {card[key]} (valen: {", ".join(known)})')
+            err.append(tr(f'invalid {key}: {card[key]} (valid: {", ".join(known)})',
+                         f'{key} no válido: {card[key]} (valen: {", ".join(known)})'))
     def check_mirror(where, facing, mirror, allow_none=False):
         if not mirror or (allow_none and mirror == 'none'):
             return
         if mirror not in DIRS:
-            err.append(f'{where}mirror no válido: {mirror}')
+            err.append(tr(f'{where}invalid mirror: {mirror}', f'{where}mirror no válido: {mirror}'))
         elif facing and HFLIP.get(facing) != mirror:
-            err.append(f'{where}mirror debe ser la dirección volteada de facing '
-                       f'({facing} -> {HFLIP.get(facing, "no se voltea")})')
+            err.append(tr(f'{where}mirror must be the flipped direction of facing '
+                         f'({facing} -> {HFLIP.get(facing, "cannot be flipped")})',
+                         f'{where}mirror debe ser la dirección volteada de facing '
+                         f'({facing} -> {HFLIP.get(facing, "no se voltea")})'))
     check_mirror('', card.get('facing'), card.get('mirror'))
     fw, fh = card.get('frame', {}).get('w', 0), card.get('frame', {}).get('h', 0)
     b, pv = card.get('body'), card.get('pivot')
     if b and not (b['w'] > 0 and b['h'] > 0 and 0 <= b['x'] and 0 <= b['y']
                   and b['x'] + b['w'] <= fw and b['y'] + b['h'] <= fh):
-        err.append('body no cabe en el frame')
+        err.append(tr('body does not fit in the frame', 'body no cabe en el frame'))
     if pv and not (0 <= pv['x'] < fw and 0 <= pv['y'] < fh):
-        err.append('pivot fuera del frame')
+        err.append(tr('pivot is outside the frame', 'pivot fuera del frame'))
     rows = card.get('rows', [])
     if card.get('grid', {}).get('rows') != len(rows):
-        err.append('grid.rows no coincide con el número de filas')
+        err.append(tr('grid.rows does not match the number of rows', 'grid.rows no coincide con el número de filas'))
     names, cells = set(), set()
     for r, row in enumerate(rows):
         if 'names' in row:                         # 2.2: un nombre por dibujo, únicos en la hoja
             if len(row['names']) != row.get('frames'):
-                err.append(f'fila {r}: hace falta un nombre por frame («_» si no tiene)')
+                err.append(tr(f'row {r}: one name per frame is needed (“_” if it has none)',
+                             f'fila {r}: hace falta un nombre por frame («_» si no tiene)'))
             for x in row['names']:
                 if not re.fullmatch(r'[a-z0-9_\-]+', str(x)):
-                    err.append(f'fila {r}: el nombre «{x}» solo admite a-z, 0-9, _ y -')
+                    err.append(tr(f'row {r}: the name “{x}” may only use a-z, 0-9, _ and -',
+                                 f'fila {r}: el nombre «{x}» solo admite a-z, 0-9, _ y -'))
                 elif x != '_' and x in cells:
-                    err.append(f'fila {r}: nombre de dibujo repetido en la hoja ({x})')
+                    err.append(tr(f'row {r}: drawing name repeated in the sheet ({x})',
+                                 f'fila {r}: nombre de dibujo repetido en la hoja ({x})'))
                 cells.add(x)
         n = row.get('name', '')
         if not re.fullmatch(r'[a-z0-9_\-]+', n):
-            err.append(f'fila {r}: name solo admite a-z, 0-9, _ y -')
+            err.append(tr(f'row {r}: name may only use a-z, 0-9, _ and -',
+                         f'fila {r}: name solo admite a-z, 0-9, _ y -'))
         if n in names:
-            err.append(f'fila {r}: nombre repetido ({n})')
+            err.append(tr(f'row {r}: repeated name ({n})',
+                         f'fila {r}: nombre repetido ({n})'))
         names.add(n)
         if row.get('facing') and row['facing'] not in DIRS:
-            err.append(f'fila {r}: facing no válido: {row["facing"]}')
-        check_mirror(f'fila {r}: ', row.get('facing') or card.get('facing'), row.get('mirror'), True)
+            err.append(tr(f'row {r}: invalid facing: {row["facing"]}',
+                         f'fila {r}: facing no válido: {row["facing"]}'))
+        check_mirror(tr(f'row {r}: ', f'fila {r}: '), row.get('facing') or card.get('facing'), row.get('mirror'), True)
         if not 1 <= row.get('frames', 0) <= card['grid']['columns']:
-            err.append(f'fila {r}: frames fuera de la rejilla')
+            err.append(tr(f'row {r}: frames outside the grid',
+                         f'fila {r}: frames fuera de la rejilla'))
         if row.get('events') and 'ms' not in row:  # 2.6
-            err.append(f'fila {r}: unas imágenes sueltas no tienen eventos')
+            err.append(tr(f'row {r}: still images have no events',
+                         f'fila {r}: unas imágenes sueltas no tienen eventos'))
         for x, at in (row.get('events') or {}).items():
             if not re.fullmatch(r'[a-z0-9_\-]{1,24}', x):
-                err.append(f'fila {r}: el evento «{x}» solo admite a-z, 0-9, _ y -, 24 caracteres como mucho')
+                err.append(tr(f'row {r}: the event “{x}” may only use a-z, 0-9, _ and -, 24 characters at most',
+                             f'fila {r}: el evento «{x}» solo admite a-z, 0-9, _ y -, 24 caracteres como mucho'))
             if not at or any(type(f) is not int or not 1 <= f <= row.get('frames', 0) for f in at):
-                err.append(f'fila {r}: el evento «{x}» está en un frame que la fila no tiene (se cuentan desde 1)')
+                err.append(tr(f'row {r}: the event “{x}” is on a frame the row does not have (they are counted from 1)',
+                             f'fila {r}: el evento «{x}» está en un frame que la fila no tiene (se cuentan desde 1)'))
             elif len(set(at)) != len(at):
-                err.append(f'fila {r}: el evento «{x}» se repite en un mismo frame')
+                err.append(tr(f'row {r}: the event “{x}” is repeated on the same frame',
+                             f'fila {r}: el evento «{x}» se repite en un mismo frame'))
         if 'ms' in row:
             if len(row['ms']) != row.get('frames') or any(not isinstance(m, int) or m <= 0 for m in row['ms']):
-                err.append(f'fila {r}: hace falta un ms positivo por frame')
+                err.append(tr(f'row {r}: one positive ms per frame is needed',
+                             f'fila {r}: hace falta un ms positivo por frame'))
             if row.get('loop') not in LOOPS:
-                err.append(f'fila {r}: loop debe ser loop u once')
+                err.append(tr(f'row {r}: loop must be loop or once',
+                             f'fila {r}: loop debe ser loop u once'))
     return err
 
 def summary(card):
     fw, fh = card['frame']['w'], card['frame']['h']
     what = ', '.join(f'{k}: {card[k]}' for k in ('kind', 'view', 'facing') if card.get(k))
     if card.get('mirror'):
-        what += f' (volteada en horizontal: {card["mirror"]})'
+        what += tr(' (flipped horizontally: ', ' (volteada en horizontal: ') + card['mirror'] + ')'
     def turn(row):
         f, m = row.get('facing'), row.get('mirror')
-        out = (f', mira a {f}' if f else '')
+        out = (tr(', faces ', ', mira a ') + f if f else '')
         if m == 'none':
-            out += ', no se voltea'
+            out += tr(', not flipped', ', no se voltea')
         elif m:
-            out += f', volteada: {m}'
+            out += tr(', flipped: ', ', volteada: ') + m
         return out
     def happens(row):                              # 2.6
-        return ''.join(f'; {n} en ' + ' y '.join(f'el frame {f}' for f in at)
+        return ''.join(f'; {n} ' + tr('on ', 'en ') + tr(' and ', ' y ').join(tr('frame ', 'el frame ') + str(f) for f in at)
                        for n, at in (row.get('events') or {}).items())
     out = [f'{card["name"]} · {FORMAT} {card.get("version")}'
-           + (f' · editada el {card["edited"]} UTC' if card.get('edited') else '')] + ([what] if what else []) + \
+           + (tr(' · edited on ', ' · editada el ') + card['edited'] + ' UTC' if card.get('edited') else '')] + ([what] if what else []) + \
         ([card['description']] if card.get('description') else []) + [
-        f'Frames de {fw}x{fh} en {card["grid"]["columns"]}x{card["grid"]["rows"]}, desde 0,0. '
-        f'El frame de la fila r y la columna c está en x = c*{fw}, y = r*{fh}.']
+        tr(f'{fw}x{fh} frames in a {card["grid"]["columns"]}x{card["grid"]["rows"]} grid, from 0,0. '
+          f'The frame at row r and column c is at x = c*{fw}, y = r*{fh}.',
+          f'Frames de {fw}x{fh} en {card["grid"]["columns"]}x{card["grid"]["rows"]}, desde 0,0. '
+          f'El frame de la fila r y la columna c está en x = c*{fw}, y = r*{fh}.')]
     for r, row in enumerate(card['rows']):
         if row.get('ms'):
-            ms = f'{row["ms"][0]} ms cada uno' if len(set(row['ms'])) == 1 else ', '.join(map(str, row['ms'])) + ' ms'
-            mode = 'en bucle' if row['loop'] == 'loop' else 'una vez'
-            out.append(f'- fila {r}: {row["name"]}, {row["frames"]} frames, {ms}, {mode}{turn(row)}{happens(row)}')
+            ms = f'{row["ms"][0]} ms' + tr(' each', ' cada uno') if len(set(row['ms'])) == 1 else ', '.join(map(str, row['ms'])) + ' ms'
+            mode = tr('loop', 'en bucle') if row['loop'] == 'loop' else tr('once', 'una vez')
+            out.append(f'- {tr("row", "fila")} {r}: {row["name"]}, {row["frames"]} frames, {ms}, {mode}{turn(row)}{happens(row)}')
         else:
-            out.append(f'- fila {r}: {row["name"]}, {row["frames"]} imágenes sueltas{turn(row)}')
+            out.append(f'- {tr("row", "fila")} {r}: {row["name"]}, {row["frames"]} '
+                       + tr('still images', 'imágenes sueltas') + turn(row))
     if card.get('body'):
         b = card['body']
-        out.append(f'El dibujo quieto ocupa {b["w"]}x{b["h"]} px dentro del frame, desde {b["x"]},{b["y"]}.')
+        out.append(tr(f'The body at rest takes {b["w"]}x{b["h"]} px inside the frame, from {b["x"]},{b["y"]}.',
+                     f'El dibujo quieto ocupa {b["w"]}x{b["h"]} px dentro del frame, desde {b["x"]},{b["y"]}.'))
     if card.get('pivot'):
-        out.append(f'Punto de apoyo: {card["pivot"]["x"]},{card["pivot"]["y"]} dentro de cada frame.')
+        pv = card['pivot']
+        out.append(tr(f'Pivot: {pv["x"]},{pv["y"]} inside every frame.',
+                     f'Punto de apoyo: {pv["x"]},{pv["y"]} dentro de cada frame.'))
     if card.get('palette'):
-        out.append(f'Paleta de {len(card["palette"])} colores: ' + ' '.join(card['palette']))
+        out.append(tr(f'Palette of {len(card["palette"])} colours: ', f'Paleta de {len(card["palette"])} colores: ') + ' '.join(card['palette']))
     for key, note in agent_notes(card):
-        out.append({'IMPLEMENT': 'Al usarla en una app: ', 'EXTEND': 'Al ampliarla: ', 'NOTE': 'Nota: '}[key] + note)
+        out.append({'IMPLEMENT': tr('When using it in an app: ', 'Al usarla en una app: '),
+                    'EXTEND': tr('When extending it: ', 'Al ampliarla: '), 'NOTE': tr('Note: ', 'Nota: ')}[key] + note)
     return '\n'.join(out)
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='SpriteVPG: sprite patterns.')
+    global LANG
+    # `--lang` se lee antes que lo demás: vale en cualquier sitio y cambia también la ayuda.
+    pre = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    pre.add_argument('--lang', choices=('en', 'es'), default=LANG)
+    known, argv = pre.parse_known_args(argv)
+    LANG = known.lang
+    p = argparse.ArgumentParser(description='SpriteVPG: sprite patterns.', parents=[pre])
+    next(a for a in p._actions if a.dest == 'lang').help = tr('language of the messages', 'idioma de los mensajes')
     sub = p.add_subparsers(dest='cmd', required=True)
-    m = sub.add_parser('make', help='hoja limpia + datos (JSON) -> sprite pattern')
+    m = sub.add_parser('make', help=tr('clean sheet + data (JSON) -> sprite pattern', 'hoja limpia + datos (JSON) -> sprite pattern'))
     m.add_argument('sheet'); m.add_argument('card')
     m.add_argument('-o', '--out', required=True)
-    m.add_argument('--preview', type=int, default=0, help='guarda también una copia ampliada xN')
-    r = sub.add_parser('read', help='sprite pattern -> hoja limpia, frames y datos')
+    m.add_argument('--preview', type=int, default=0, help=tr('also save a copy enlarged xN', 'guarda también una copia ampliada xN'))
+    r = sub.add_parser('read', help=tr('sprite pattern -> clean sheet, frames and data', 'sprite pattern -> hoja limpia, frames y datos'))
     r.add_argument('pattern'); r.add_argument('-o', '--out', required=True)
-    r.add_argument('--gifs', action='store_true', help='un GIF por animación')
-    for name, hlp in (('info', 'resumen legible'), ('validate', 'comprueba los datos')):
+    r.add_argument('--gifs', action='store_true', help=tr('one GIF per animation', 'un GIF por animación'))
+    for name, hlp in (('info', tr('readable summary', 'resumen legible')),
+                      ('validate', tr('check the data', 'comprueba los datos'))):
         sub.add_parser(name, help=hlp).add_argument('path')
     a = p.parse_args(argv)
 
@@ -850,14 +901,16 @@ def main(argv=None):
         print(f'{a.out}: {img.width}x{img.height}')
     elif a.cmd == 'read':
         card, k = read(a.pattern, a.out, a.gifs)
-        print(f'Datos leídos del dibujo (escala x{k}). {sum(r["frames"] for r in card["rows"])} frames en {a.out}/')
+        n = sum(r['frames'] for r in card['rows'])
+        print(tr(f'Data read from the drawing (scale x{k}). {n} frames in {a.out}/',
+                f'Datos leídos del dibujo (escala x{k}). {n} frames en {a.out}/'))
     elif a.cmd == 'info':
         print(summary(load(a.path)))
     else:
         err = validate(load(a.path))
         for e in err:
             print('error:', e)
-        print('válida' if not err else f'{len(err)} errores')
+        print(tr('valid', 'válida') if not err else f'{len(err)} ' + ('error' if len(err) == 1 else tr('errors', 'errores')))
         return 1 if err else 0
     return 0
 
