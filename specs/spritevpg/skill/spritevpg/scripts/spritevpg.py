@@ -4,7 +4,7 @@
 Un sprite pattern es una hoja de sprites PNG con los frames limpios desde la
 esquina de arriba a la izquierda y una animación por fila. A la derecha de
 cada fila, en su misma altura, van sus datos en columnas (nombre, frames, ms
-por frame, reproducción y, si hace falta, dirección y volteo), con las
+por frame, reproducción y, si hace falta, dirección, volteo y eventos), con las
 cabeceras debajo de la última fila. Debajo van las zonas con título: SHEET
 (nombre, tamaño de frame, rejilla y pivote), SUBJECT (tipo, vista, hacia dónde
 mira, si se voltea, descripción y cuerpo), PALETTE (los colores de la hoja) y,
@@ -26,7 +26,7 @@ import argparse, datetime, json, os, re, sys, unicodedata
 
 from PIL import Image
 
-FORMAT, VERSION = 'spritevpg', '2.5'
+FORMAT, VERSION = 'spritevpg', '2.6'
 URL = 'varialgate.github.io/specs/spritevpg'      # lo que se escribe en la barra final
 
 # ---------------------------------------------------------------- fuente ----
@@ -131,6 +131,8 @@ HFLIP = {'left': 'right', 'right': 'left', 'down-left': 'down-right', 'down-righ
 #  "rows": [{"name": "idle", "frames": 2, "ms": [400, 400], "loop": "loop"}, ...]}
 # 2.2: una fila puede llevar "names": un nombre por dibujo ("_" si no tiene),
 # únicos en toda la hoja: {"name": "items", "names": ["sword", "_", "key"]}.
+# 2.6: una animación puede llevar "events": lo que pasa en el juego en un frame
+# concreto, contando desde 1: {"name": "attack", "events": {"hit": [3]}}.
 # Una fila sin "ms" son imágenes sueltas (no es una animación).
 # 1.1: una fila puede llevar "facing" (manda sobre el de la hoja) y "mirror"
 # (una dirección, o "none" si esa fila no se voltea aunque la hoja sí). Una
@@ -235,12 +237,18 @@ def agents_lines(card, width):
     notes = agent_notes(card)
     return keyed(notes, width) if notes else []
 
+def events_text(events):
+    """2.6: los eventos de una fila, `NOMBRE:frame`, por orden de frame (y,
+    en el mismo, de nombre): `STEP:2 STEP:5`."""
+    return ' '.join(f'{norm(n)}:{f}' for f, n in sorted((f, n) for n, fs in events.items() for f in fs))
+
 def table(card):
     """La tabla de animaciones: (línea de cabeceras, una línea por fila). Cada
     valor empieza en la columna de su cabecera; «-» es «no tiene»."""
     rows = card['rows']
     cols = ['NAME', 'FRAMES', 'MS/FRAME', 'PLAY'] + \
-        [k.upper() for k in EXTRA_KEYS if any(r.get(k) for r in rows)]
+        [k.upper() for k in EXTRA_KEYS if any(r.get(k) for r in rows)] + \
+        (['EVENTS'] if any(r.get('events') for r in rows) else [])
     def cell(r, c):
         ms = r.get('ms')
         if c == 'NAME':
@@ -251,6 +259,8 @@ def table(card):
             return '-' if not ms else str(ms[0]) if len(set(ms)) == 1 else ' '.join(map(str, ms))
         if c == 'PLAY':
             return norm(r['loop']) if ms else 'STILL'
+        if c == 'EVENTS':
+            return events_text(r.get('events') or {}) or '-'
         return norm(r.get(c.lower()) or '-')
     t = [cols] + [[cell(r, c) for c in cols] for r in rows]
     w = [max(len(x[i]) for x in t) + 2 for i in range(len(cols))]
@@ -583,6 +593,10 @@ def read_card_v2(img, k, grid):
         for key in EXTRA_KEYS:
             if v.get(key.upper(), '-') not in ('-', ''):
                 row[key] = v[key.upper()].lower()
+        for x in v.get('EVENTS', '-').split():     # 2.6: NOMBRE:frame, separados por un espacio
+            name, colon, f = x.rpartition(':')
+            if colon and name and f.isdigit():
+                row.setdefault('events', {}).setdefault(name.lower(), []).append(int(f))
         card['rows'].append(row)
     # 2.2: los nombres de los dibujos de cada fila.
     by_row = {r['name']: r for r in card['rows']}
@@ -641,6 +655,9 @@ def complete(card, sheet):
                 new[key] = row[key].lower()
         if row.get('names') and any(x and x != '_' for x in row['names']):
             new['names'] = [str(x or '_').lower() for x in row['names']]
+        if row.get('events'):                      # 2.6: "hit": 3 vale por "hit": [3]
+            new['events'] = {str(k).lower(): (v if isinstance(v, list) else [v])
+                             for k, v in row['events'].items()}
         out['rows'].append(new)
     return out
 
@@ -754,6 +771,15 @@ def validate(card):
         check_mirror(f'fila {r}: ', row.get('facing') or card.get('facing'), row.get('mirror'), True)
         if not 1 <= row.get('frames', 0) <= card['grid']['columns']:
             err.append(f'fila {r}: frames fuera de la rejilla')
+        if row.get('events') and 'ms' not in row:  # 2.6
+            err.append(f'fila {r}: unas imágenes sueltas no tienen eventos')
+        for x, at in (row.get('events') or {}).items():
+            if not re.fullmatch(r'[a-z0-9_\-]{1,24}', x):
+                err.append(f'fila {r}: el evento «{x}» solo admite a-z, 0-9, _ y -, 24 caracteres como mucho')
+            if not at or any(type(f) is not int or not 1 <= f <= row.get('frames', 0) for f in at):
+                err.append(f'fila {r}: el evento «{x}» está en un frame que la fila no tiene (se cuentan desde 1)')
+            elif len(set(at)) != len(at):
+                err.append(f'fila {r}: el evento «{x}» se repite en un mismo frame')
         if 'ms' in row:
             if len(row['ms']) != row.get('frames') or any(not isinstance(m, int) or m <= 0 for m in row['ms']):
                 err.append(f'fila {r}: hace falta un ms positivo por frame')
@@ -774,6 +800,9 @@ def summary(card):
         elif m:
             out += f', volteada: {m}'
         return out
+    def happens(row):                              # 2.6
+        return ''.join(f'; {n} en ' + ' y '.join(f'el frame {f}' for f in at)
+                       for n, at in (row.get('events') or {}).items())
     out = [f'{card["name"]} · {FORMAT} {card.get("version")}'
            + (f' · editada el {card["edited"]} UTC' if card.get('edited') else '')] + ([what] if what else []) + \
         ([card['description']] if card.get('description') else []) + [
@@ -783,7 +812,7 @@ def summary(card):
         if row.get('ms'):
             ms = f'{row["ms"][0]} ms cada uno' if len(set(row['ms'])) == 1 else ', '.join(map(str, row['ms'])) + ' ms'
             mode = 'en bucle' if row['loop'] == 'loop' else 'una vez'
-            out.append(f'- fila {r}: {row["name"]}, {row["frames"]} frames, {ms}, {mode}{turn(row)}')
+            out.append(f'- fila {r}: {row["name"]}, {row["frames"]} frames, {ms}, {mode}{turn(row)}{happens(row)}')
         else:
             out.append(f'- fila {r}: {row["name"]}, {row["frames"]} imágenes sueltas{turn(row)}')
     if card.get('body'):
