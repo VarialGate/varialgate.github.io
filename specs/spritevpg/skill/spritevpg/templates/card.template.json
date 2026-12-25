@@ -1,10 +1,10 @@
 {
-  "name": "Nombre de la hoja",
+  "name": "Sheet name",
   "kind": "character",
   "view": "side",
   "facing": "right",
   "mirror": "left",
-  "description": "Qué es, en una frase breve",
+  "description": "What it is, in one short sentence",
   "frame": {
     "w": 32,
     "h": 32
@@ -28,11 +28,11 @@
   ],
   "agents": {
     "implement": [
-      "Lo que debe hacer el código que use la hoja: efectos que añade la aplicación, qué hacer cuando ocurre un evento."
+      "What the code using the sheet must do: effects added by the app, what to do on each event."
     ],
     "extend": [
-      "Estilo: contorno, tonos por color, dirección de la luz.",
-      "Proporciones, y lo que no debe cambiar al añadir frames."
+      "Style: outline, shades per colour, direction of the light.",
+      "Proportions, and what must not change when adding frames."
     ]
   }
 }
