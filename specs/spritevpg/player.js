@@ -9,7 +9,7 @@
   const toggle = box.querySelector('.bar button'), count = box.querySelector('.count');
   const card = await (await fetch(new URL(`${box.dataset.card}.card.json`, base))).json();
   const img = new Image();
-  img.src = new URL('caballero.sheet.png', base);
+  img.src = new URL('robot.sheet.png', base);
   await img.decode();
   const { w, h } = card.frame, columns = img.width / w;
   canvas.width = w; canvas.height = h;
@@ -100,5 +100,5 @@
   }
   toggle.onclick = () => { playing = !playing; label(); next(); };
   label();
-  start(Math.max(0, rows.findIndex(r => r.name === 'walk')));
+  start(Math.max(0, rows.findIndex(r => r.name === 'run')));
 })().catch(() => document.querySelector('.player').remove());

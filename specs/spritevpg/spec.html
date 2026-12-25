@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <meta property="og:title" content="SpriteVPG 2.6 specification · Varial Gate">
 <meta property="og:description" content="SpriteVPG 2.6 specification: the frame area, the animation table, the data zones and how to read them in code.">
-<meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/knight.spritevpg@4x.png">
+<meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot.spritevpg@4x.png">
 <link rel="stylesheet" href="spritevpg.css">
 </head>
 <body>
@@ -73,17 +73,17 @@ sits in fixed cells, a program can read it exactly.</p>
 <h2 id="vista"><span class="n">2</span> At a glance</h2>
 <figure class="view">
 <div class="map">
-  <img src="example/knight.spritevpg@4x.png" width="2260" height="1536" alt="Example sprite pattern. Top left, three rows of frames of a blue knight; to the right of each, its data: IDLE, 2 frames, 400 ms, LOOP; WALK, 6, 110, LOOP, STEP:1 STEP:4; ATTACK, 5, 180 60 120 90 90, ONCE, HIT:2. Below, the zones SHEET, SUBJECT, PALETTE (9 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.6, the edit date and the address of the specification.">
-  <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:50.97%;height:37.50%"></a>
-  <a href="#z-rows" data-n="2" aria-label="Animation table" style="left:51.50%;top:0.00%;width:48.50%;height:42.19%"></a>
-  <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:43.49%;width:49.73%;height:25.26%"></a>
-  <a href="#z-subject" data-n="4" aria-label="SUBJECT" style="left:50.27%;top:43.49%;width:49.73%;height:25.26%"></a>
-  <a href="#z-palette" data-n="5" aria-label="PALETTE" style="left:0.00%;top:70.31%;width:100.00%;height:9.64%"></a>
-  <a href="#z-agents" data-n="6" aria-label="AGENTS" style="left:0.00%;top:80.73%;width:100.00%;height:13.80%"></a>
-  <a href="#barra" data-n="7" aria-label="Footer bar" style="left:0.00%;top:95.57%;width:100.00%;height:4.43%"></a>
+  <img src="example/robot.spritevpg@4x.png" width="2340" height="1920" alt="Example sprite pattern. Top left, five rows of frames of a robot; to the right of each, its data: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Below, the zones SHEET, SUBJECT, PALETTE (10 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.6, the edit date and the address of the specification.">
+  <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:49.40%;height:50.00%"></a>
+  <a href="#z-rows" data-n="2" aria-label="Animation table" style="left:49.74%;top:0.00%;width:50.26%;height:53.96%"></a>
+  <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:54.79%;width:49.91%;height:20.83%"></a>
+  <a href="#z-subject" data-n="4" aria-label="SUBJECT" style="left:50.26%;top:54.79%;width:49.74%;height:20.83%"></a>
+  <a href="#z-palette" data-n="5" aria-label="PALETTE" style="left:0.00%;top:76.46%;width:100.00%;height:7.50%"></a>
+  <a href="#z-agents" data-n="6" aria-label="AGENTS" style="left:0.00%;top:84.79%;width:100.00%;height:10.83%"></a>
+  <a href="#barra" data-n="7" aria-label="Footer bar" style="left:0.00%;top:96.46%;width:100.00%;height:3.54%"></a>
 </div>
 </figure>
-<p class="muted">Each part links to its section. This is the <a href="example/knight.spritevpg.png">example</a> (565×384),
+<p class="muted">Each part links to its section. This is the <a href="example/robot.spritevpg.png">example</a> (585×480),
 enlarged; the checkerboard behind the transparent areas is added by this page.</p>
 
 <h2 id="frames"><span class="n">3</span> The frame area</h2>
@@ -121,7 +121,7 @@ the character at rest. A 16 px character usually needs cells of 24 or 32.</p>
   <li>It does not have to be centred. If the attack reaches to the right, the body stays on the left.</li>
   <li>Never shrink a frame to make it fit: the character would change size as it moves. Transparent space costs almost
     nothing.</li>
-  <li>If one animation is out of proportion, its effect (the sword arc, a projectile) goes in another sheet of kind
+  <li>If one animation is out of proportion, its effect (a sword arc, a projectile) goes in another sheet of kind
     <code>EFFECT</code>, noted in <code>AGENTS</code>. That animation can also have its own sheet, with the
     <code>PIVOT</code> at the same point of the character.</li>
 </ul>
@@ -173,10 +173,12 @@ zones by their tab, not by position, and <span class="kw">MUST</span> skip any z
 
 <h3 id="z-rows"><span class="n">5.1</span> The animation table</h3>
 <p>To the right of the frames there is one line per row, level with it. The headers go below, as a footer.</p>
-<div class="scrap view"><div class="paper">IDLE    2       400               LOOP  -
-WALK    6       110               LOOP  STEP:1 STEP:4
-ATTACK  5       180 60 120 90 90  ONCE  HIT:2
-NAME    FRAMES  MS/FRAME          PLAY  EVENTS</div></div>
+<div class="scrap view"><div class="paper">IDLE    5       420 120 300 90 140    LOOP  -
+RUN     6       80                    LOOP  STEP:1 STEP:4
+JUMP    6       130 70 150 90 90 100  ONCE  JUMP:2 LAND:5
+ATTACK  6       80 180 60 120 70 90   ONCE  HIT:3
+HURT    5       80 110 300 130 110    ONCE  -
+NAME    FRAMES  MS/FRAME              PLAY  EVENTS</div></div>
 <div class="table-scroll"><table>
 <tr><th>Column</th><th>Value</th></tr>
 <tr><td><code>NAME</code></td><td>Letters, digits, <code>_</code> and <code>-</code>, 24 at most, unique in the sheet. Recommended: <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code></td></tr>
@@ -220,8 +222,8 @@ NAME       FRAMES  MS/FRAME  PLAY  FACING  MIRROR</div></div>
 </ul>
 
 <h4 id="eventos">Events</h4>
-<p>An attack does not do damage from its first frame, but when the sword lands. <code>HIT:2</code> says that happens on
-frame 2.</p>
+<p>An attack does not do damage from its first frame, but when the fist lands. <code>HIT:3</code> says that happens on
+frame 3.</p>
 <div class="must">
 <ul>
   <li>Each event is <code>NAME:frame</code>. Several are separated by a space, in frame order and, on the same frame,
@@ -237,15 +239,15 @@ frame 2.</p>
 then is explained in <a href="#z-agents"><code>AGENTS</code></a>.</p>
 
 <h3 id="z-sheet"><span class="n">5.2</span> <code>SHEET</code>: how it is sliced</h3>
-<div class="scrap view"><div class="paper">NAME: BLUE KNIGHT
+<div class="scrap view"><div class="paper">NAME: ROBOT
 FRAME
   WIDTH:  48
   HEIGHT: 48
 GRID
   COLUMNS: 6
-  ROWS:    3
+  ROWS:    5
 PIVOT
-  X: 14
+  X: 20
   Y: 47</div></div>
 <ul>
   <li><code>NAME</code>, <code>FRAME</code> and <code>GRID</code> are required.</li>
@@ -259,13 +261,13 @@ PIVOT
 VIEW:   SIDE
 FACING: RIGHT
 MIRROR: LEFT
-DESC:   KNIGHT IN BLUE ARMOUR WITH A RED PLUME AND A
-        SWORD
+DESC:   SMALL WHITE ROBOT WITH A SCREEN FOR A FACE, A
+        RED ANTENNA AND A SPRING FIST
 BODY
-  X:      5
-  Y:      16
-  WIDTH:  18
-  HEIGHT: 32</div></div>
+  X:      13
+  Y:      20
+  WIDTH:  15
+  HEIGHT: 28</div></div>
 <p>Everything is optional, but it <span class="kw">SHOULD</span> be there whenever it is known: it is what anyone extending
 the sheet needs.</p>
 <div class="table-scroll"><table>
@@ -306,11 +308,12 @@ two programs give the same image:</p>
 </ul>
 
 <h3 id="z-agents"><span class="n">5.5</span> <code>AGENTS</code>: directions for an AI</h3>
-<div class="scrap view"><div class="paper">IMPLEMENT: ADD AN ELLIPTICAL SHADOW UNDER THE FEET.
-IMPLEMENT: ON HIT, PAUSE THE ANIMATION FOR 60 MS AND SHAKE THE
+<div class="scrap view"><div class="paper">IMPLEMENT: ON HIT, PAUSE THE ANIMATION FOR 60 MS AND SHAKE THE
            CAMERA SLIGHTLY.
-EXTEND:    1 PX DARK OUTLINE, FOUR SHADES OF BLUE, LIGHT FROM
-           THE UPPER RIGHT.</div></div>
+IMPLEMENT: WHILE RUNNING, MOVE ABOUT 10 PX PER FRAME SO THE
+           FEET DO NOT SLIDE.
+EXTEND:    1 PX DARK OUTLINE, LIGHT FROM THE UPPER LEFT, AT
+           MOST 10 COLOURS.</div></div>
 <p>What the author asks of the AI working with this sheet that the other facts do not say. Free text, one direction per
 line, with a label that says when it applies:</p>
 <div class="table-scroll"><table>
@@ -323,7 +326,7 @@ line, with a label that says when it applies:</p>
 doubt, it is better to write “the third frame”.</p>
 
 <h3 id="barra"><span class="n">5.6</span> The footer bar</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 09:30 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 12:45 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -392,20 +395,22 @@ python3 spritevpg.py validate name.spritevpg.png</code></pre>
 sheet without margins, the frames in one folder per row, the GIFs and that same JSON. The JSON is only for the tool: the
 format is the image.</p>
 <pre><code>{
-  "name": "Blue knight",
+  "name": "Robot",
   "kind": "character", "view": "side", "facing": "right", "mirror": "left",
-  "description": "Knight in blue armour with a red plume and a sword",
+  "description": "Small white robot with a screen for a face, a red antenna and a spring fist",
   "frame": { "w": 48, "h": 48 },
-  "body": { "x": 5, "y": 16, "w": 18, "h": 32 },
-  "pivot": { "x": 14, "y": 47 },
+  "body": { "x": 13, "y": 20, "w": 15, "h": 28 },
+  "pivot": { "x": 20, "y": 47 },
   "rows": [
-    { "name": "idle",   "ms": 400, "loop": "loop" },
-    { "name": "walk",   "ms": 110, "loop": "loop", "events": { "step": [1, 4] } },
-    { "name": "attack", "ms": [180, 60, 120, 90, 90], "loop": "once", "events": { "hit": [2] } }
+    { "name": "idle",   "ms": [420, 120, 300, 90, 140], "loop": "loop" },
+    { "name": "run",    "ms": 80, "loop": "loop", "events": { "step": [1, 4] } },
+    { "name": "jump",   "ms": [130, 70, 150, 90, 90, 100], "loop": "once", "events": { "jump": [2], "land": [5] } },
+    { "name": "attack", "ms": [80, 180, 60, 120, 70, 90], "loop": "once", "events": { "hit": [3] } },
+    { "name": "hurt",   "ms": [80, 110, 300, 130, 110], "loop": "once" }
   ],
   "agents": {
-    "implement": ["Add an elliptical shadow under the feet."],
-    "extend": ["1 px dark outline, four shades of blue, light from the upper right."]
+    "implement": ["On hit, pause the animation for 60 ms and shake the camera slightly."],
+    "extend": ["1 px dark outline, light from the upper left, at most 10 colours."]
   }
 }</code></pre>
 <div class="table-scroll"><table>
@@ -415,7 +420,7 @@ format is the image.</p>
 <tr><td><code>names</code></td><td>In a row, the name of each drawing: <code>["sword", "_", "brass_key"]</code></td></tr>
 <tr><td><code>body</code>, <code>pivot</code></td><td>With <code>"auto"</code> they are measured on the first frame of <code>idle</code> (or of the first row). If something sticks out of the figure, better by hand</td></tr>
 <tr><td><code>palette</code></td><td>Optional: <code>["#193161", "#2C72D8"]</code>, in the order they should appear. If missing, the most used</td></tr>
-<tr><td><code>edited</code></td><td>Optional: <code>"2026-12-25 09:30"</code>, in UTC. If missing, the current time; with <code>null</code> it is not written</td></tr>
+<tr><td><code>edited</code></td><td>Optional: <code>"2026-12-25 12:45"</code>, in UTC. If missing, the current time; with <code>null</code> it is not written</td></tr>
 </table></div>
 
 <h2 id="motores"><span class="n">9</span> Engines</h2>

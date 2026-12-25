@@ -1,6 +1,6 @@
 /* SpriteVPG. Dos lenguajes que no se mezclan:
    - la web: un plano azul claro con su rejilla, ejes y cotas, y Saira;
-     los colores salen del caballero: azul, marino y el dorado del penacho;
+     azul, marino y amarillo, como los del robot de ejemplo;
    - el patrón (.map, .paper, .rows): papel, tinta y letra de píxel, siempre
      sobre el plano (.view).
    Nada de la web usa el papel, la letra de píxel, las pestañas ni el rosa. */
@@ -89,15 +89,15 @@ header.top nav .lang { border-left: 1px solid var(--link); padding-left: 24px; }
 header.top nav a[aria-current] { box-shadow: 0 2px 0 var(--link); }
 .button { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; padding: 13px 22px; border-radius: 3px; margin-top: 8px; }
 .button:hover { background: var(--link); color: #fff; }
-/* Los ejes y círculos de construcción, detrás del caballero. */
+/* Los ejes y círculos de construcción, detrás del robot. */
 .stage::before, .walker::before { content: ""; position: absolute; z-index: -1; inset: -24%; pointer-events: none; background: url("plan.svg") center / contain no-repeat; }
 .bench .wrap { isolation: isolate; }
-/* El caballero de la especificación anda por el borde del plano. */
+/* El robot de la especificación corre por el borde del plano. */
 .bench:has(.walker) { padding-bottom: 28px; border-bottom: 2px solid var(--text); }
 .bench:has(.walker) .wrap { position: relative; }
 .walker::before { inset: -60%; }
-.walker { position: absolute; right: 90px; bottom: -28px; width: 192px; height: 192px; background: url("example/caballero.sheet.png") 0 -192px / 1152px 576px; image-rendering: pixelated; animation: walk 660ms steps(6) infinite; }
-@keyframes walk { to { background-position-x: -1152px; } }
+.walker { position: absolute; right: 90px; bottom: -28px; width: 192px; height: 192px; background: url("example/robot.sheet.png") 0 -192px / 1152px 960px; image-rendering: pixelated; animation: run 480ms steps(6) infinite; }
+@keyframes run { to { background-position-x: -1152px; } }
 @media (prefers-reduced-motion: reduce) { .walker { animation: none; background-position-y: 0; } }
 .uses { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
 .uses > div { border-top: 1px solid var(--link); padding: 18px 0 28px; }
@@ -117,7 +117,7 @@ header.top nav a[aria-current] { box-shadow: 0 2px 0 var(--link); }
 .stage { position: relative; max-width: 384px; margin: 40px auto 64px; }
 .stage svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .stage svg path { fill: none; stroke: var(--link); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-/* Azul medio: el arco blanco de la espada tiene que verse. */
+/* Azul medio: los guantes blancos y los destellos tienen que verse. */
 .stage svg .frame { stroke: var(--text); fill: #a3c2ea; }
 .stage svg .body path { stroke-dasharray: 6 4; }
 .stage svg text { fill: var(--text); font: 600 2.1px var(--display); }
@@ -191,7 +191,7 @@ footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 20px 0 40
   .uses { grid-template-columns: minmax(0, 1fr); }
   .stage { max-width: 288px; }
   .stage svg text { font-size: 2.5px; }
-  .walker { width: 96px; height: 96px; background-size: 576px 288px; background-position-y: -96px; animation-name: walk-s; }
+  .walker { width: 96px; height: 96px; background-size: 576px 480px; background-position-y: -96px; animation-name: run-s; }
   .bench:has(.walker) { padding-bottom: 104px; }
   .walker { bottom: -104px; }
   .map a::after { width: 16px; height: 16px; font-size: 10px; line-height: 14px; right: 1px; bottom: 1px; }
@@ -204,4 +204,4 @@ footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 20px 0 40
   .views .phrase { grid-column: 1 / -1; min-width: 0; margin-top: 6px; }
   .views tr:first-child { display: none; }
 }
-@keyframes walk-s { to { background-position-x: -576px; } }
+@keyframes run-s { to { background-position-x: -576px; } }
