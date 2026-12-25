@@ -1,7 +1,8 @@
 /* SpriteVPG. Dos lenguajes que no se mezclan:
-   - la web: el visor de grafito con su rejilla, las cotas y la regla naranjas, y Saira;
+   - la web: un plano azul claro con su rejilla, ejes y cotas, y Saira;
+     los colores salen del caballero: azul, marino y el dorado del penacho;
    - el patrón (.map, .paper, .rows): papel, tinta y letra de píxel, siempre
-     sobre el visor (.view).
+     sobre el plano (.view).
    Nada de la web usa el papel, la letra de píxel, las pestañas ni el rosa. */
 @font-face {
   font-family: "SpriteVPG 4x6";
@@ -17,16 +18,16 @@
 *, *::before, *::after { box-sizing: border-box; }
 :root {
   /* web */
-  --text: #1c2026;
-  --soft: #59616d;
-  --line: #d9dde2;
-  --tint: #ffefe4;
+  --text: #14264a;
+  --soft: #51617f;
+  --line: #d5dfec;
+  --tint: #eef4fb;
   --display: "Saira", ui-sans-serif, system-ui, sans-serif;
-  --link: #b03e00;
-  --view: #2c323b;
-  --grid: rgba(255, 255, 255, .055);
-  --grid-8: rgba(255, 255, 255, .1);
-  --mark: #ff7a2f;
+  --link: #1f56b8;
+  --view: #cfe1f5;
+  --grid: rgba(255, 255, 255, .5);
+  --navy: #17305f;
+  --mark: #ffcf4d;
   /* patrón */
   --paper: #f3eedd;
   --ink: #1f2a44;
@@ -61,69 +62,68 @@ header.top nav a[aria-current] { color: var(--text); font-weight: 600; }
 h1, h2, h3 { font-family: var(--display); }
 h1 { font-size: clamp(2.9rem, 6vw, 4.6rem); line-height: .95; letter-spacing: -.02em; font-weight: 800; margin: 24px 0 20px; text-wrap: balance; }
 h2 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.05; letter-spacing: -.025em; font-weight: 800; margin: 72px 0 18px; }
-h2::before { content: ""; display: block; height: 10px; margin-bottom: 18px; border-top: 2px solid currentColor;
-  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 64px), repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px) 0 0 / 100% 5px no-repeat; }
+main h2::before { content: ""; display: block; height: 13px; margin-bottom: 18px;
+  background: linear-gradient(var(--link), var(--link)) 0 6px / 100% 1px no-repeat, linear-gradient(var(--link), var(--link)) 6px 0 / 1px 13px no-repeat, linear-gradient(var(--link), var(--link)) calc(100% - 6px) 0 / 1px 13px no-repeat; }
 h2 .n { color: var(--link); margin-right: 6px; }
 h3 { font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin: 44px 0 10px; }
 h3 .n { color: var(--soft); font-weight: 500; margin-right: 4px; }
 h4 { font-size: 1.02rem; margin: 30px 0 8px; }
 .lead { font-size: 1.2rem; line-height: 1.5; max-width: 54ch; }
 
-/* El visor: una rejilla de 8 en 8. */
+/* El plano. */
 .view {
   background:
-    linear-gradient(var(--grid-8) 1px, transparent 1px) 0 0 / 96px 96px,
-    linear-gradient(90deg, var(--grid-8) 1px, transparent 1px) 0 0 / 96px 96px,
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 12px 12px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
     var(--view);
   border-radius: 3px;
 }
 
-/* El visor a todo el ancho y la regla que lo remata. */
-.bench { border-radius: 0; color: #fff; padding-bottom: 72px; }
-.bench a, .bench h2, header.top a, header.top .home, header.top nav a[aria-current] { color: #fff; }
-.bench .muted, .bench .muted .kw { color: #c9cfd8; }
-.bench a:hover, header.top a:hover { color: var(--mark); }
-.bench :focus-visible { box-shadow: none; }
-.bench code { background: rgba(255, 255, 255, .16); }
+/* El plano a todo el ancho. */
+.bench { border-radius: 0; padding-bottom: 72px; overflow: hidden; }
+header.top nav a { color: var(--text); }
+.bench .muted { color: #3b4d70; }
+.bench code { background: rgba(255, 255, 255, .6); }
 header.top .home { font-family: var(--display); font-size: 1.15rem; }
-header.top nav a[aria-current] { box-shadow: 0 3px 0 var(--mark); }
-.button { display: inline-block; background: var(--mark); color: var(--text) !important; font-weight: 700; font-size: 1.05rem; text-decoration: none; padding: 13px 22px; border-radius: 3px; margin-top: 8px; }
-.button:hover { background: #fff; }
-.ruler { height: 36px; background: var(--mark) url("ruler.svg") 0 0 repeat-x; position: relative; }
-/* El caballero de la especificación anda sobre la regla. */
-.bench:has(.walker) { padding-bottom: 28px; }
+header.top nav a[aria-current] { box-shadow: 0 2px 0 var(--link); }
+.button { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; padding: 13px 22px; border-radius: 3px; margin-top: 8px; }
+.button:hover { background: var(--link); color: #fff; }
+/* Los ejes y círculos de construcción, detrás del caballero. */
+.stage::before, .walker::before { content: ""; position: absolute; z-index: -1; inset: -24%; pointer-events: none; background: url("plan.svg") center / contain no-repeat; }
+.bench .wrap { isolation: isolate; }
+/* El caballero de la especificación anda por el borde del plano. */
+.bench:has(.walker) { padding-bottom: 28px; border-bottom: 2px solid var(--text); }
 .bench:has(.walker) .wrap { position: relative; }
-.walker { position: absolute; right: 16px; bottom: -28px; width: 192px; height: 192px; background: url("example/caballero.sheet.png") 0 -192px / 1152px 576px; image-rendering: pixelated; animation: walk 660ms steps(6) infinite; }
+.walker::before { inset: -60%; }
+.walker { position: absolute; right: 90px; bottom: -28px; width: 192px; height: 192px; background: url("example/caballero.sheet.png") 0 -192px / 1152px 576px; image-rendering: pixelated; animation: walk 660ms steps(6) infinite; }
 @keyframes walk { to { background-position-x: -1152px; } }
 @media (prefers-reduced-motion: reduce) { .walker { animation: none; background-position-y: 0; } }
 .uses { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
-.uses > div { border-top: 2px solid var(--text); padding: 18px 0 28px; }
+.uses > div { border-top: 1px solid var(--link); padding: 18px 0 28px; }
 .uses h3 { font-size: 1.7rem; line-height: 1.1; margin: 0 0 8px; }
 .uses p { font-size: 1.05rem; }
-.downloads { background: var(--mark); margin-top: 56px; padding: 8px 0 48px; }
-.downloads h2, .downloads a { color: var(--text); }
+.downloads { background: var(--navy); color: #fff; margin-top: 56px; padding: 8px 0 48px; }
+.downloads h2, .downloads th { color: #fff; }
+.downloads a { color: #a9cdfb; }
 .downloads h2 { margin-top: 48px; }
 .downloads a { font-weight: 600; }
 .downloads a:hover { color: #fff; }
-.downloads th, .downloads td { border-color: rgba(28, 32, 38, .35); }
-.downloads th { color: var(--text); }
+.downloads th, .downloads td { border-color: rgba(255, 255, 255, .22); }
 .downloads + .wrap footer { border: 0; margin-top: 0; }
 
 /* Portada */
 .hero { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; padding: 16px 0 0; }
-.player { color: #fff; }
 .stage { position: relative; max-width: 384px; margin: 40px auto 64px; }
-.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.stage svg path { fill: none; stroke: var(--mark); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.stage svg .frame { stroke: rgba(255, 255, 255, .5); }
+.stage svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.stage svg path { fill: none; stroke: var(--link); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+/* Azul medio: el arco blanco de la espada tiene que verse. */
+.stage svg .frame { stroke: var(--text); fill: #a3c2ea; }
 .stage svg .body path { stroke-dasharray: 6 4; }
-.stage svg text { fill: #fff; font: 600 2.1px var(--display); }
+.stage svg text { fill: var(--text); font: 600 2.1px var(--display); }
 .stage canvas { display: block; width: 100%;  aspect-ratio: 1; image-rendering: pixelated; }
 .stage .event { position: absolute; right: 0; top: 0; font-family: var(--display); font-size: 2.6rem; font-weight: 800; line-height: 1; background: var(--mark); color: var(--text); padding: 10px 14px; border-radius: 3px; visibility: hidden; }
 .stage .event.on { visibility: visible; }
-.rows { width: 100%; background: var(--paper); color: var(--ink); font: 16px/24px var(--pixel); border-collapse: collapse; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+.rows { width: 100%; background: var(--paper); color: var(--ink); font: 16px/24px var(--pixel); border-collapse: collapse; box-shadow: 0 6px 18px rgba(20, 38, 74, .2); }
 .rows td, .rows th { color: inherit; padding: 0; border: 0; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: left; }
 .rows tr:last-child th { border: 0; }
 .rows td > span, .rows th, .rows button { padding: 6px 4px 4px 10px; white-space: nowrap; }
@@ -131,27 +131,27 @@ header.top nav a[aria-current] { box-shadow: 0 3px 0 var(--mark); }
 .rows button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: 6px 4px 4px 10px; }
 .rows button:hover { background: rgba(31, 42, 68, .12); }
 .rows button:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; box-shadow: none; }
-.rows tr.on { background: #ffd9c0; }
+.rows tr.on { background: #ffeeb8; }
 .rows b { font-weight: 400; }
 .rows b.on { background: var(--mark); box-shadow: 0 0 0 3px var(--mark); }
 .player .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; font-size: .92rem; }
-.player .bar button { font: inherit; font-weight: 600; color: var(--text); background: #fff; border: 0; border-radius: 3px; padding: 8px 16px; min-width: 96px; cursor: pointer; }
+.player .bar button { font: inherit; font-weight: 600; color: var(--text); background: #fff; border: 1px solid var(--text); border-radius: 3px; padding: 8px 16px; min-width: 96px; cursor: pointer; }
 .player .bar button:hover { background: var(--mark); }
 
 /* El patrón de ejemplo, con cada parte enlazada a su sección */
 figure { margin: 20px 0 28px; }
 figure.view { padding: 28px; }
-figure.view > img { display: block; margin: 0 auto; box-shadow: 0 8px 28px rgba(0, 0, 0, .32); }
+figure.view > img { display: block; margin: 0 auto; box-shadow: 0 8px 28px rgba(20, 38, 74, .22); }
 figcaption { color: var(--soft); font-size: .92rem; margin-top: 10px; }
-.map { position: relative; margin: 0 auto; box-shadow: 0 8px 28px rgba(0, 0, 0, .32); }
+.map { position: relative; margin: 0 auto; box-shadow: 0 8px 28px rgba(20, 38, 74, .22); }
 .map img { display: block; width: 100%; background: repeating-conic-gradient(#fff 0% 25%, #ece7d6 0% 50%) 0 0 / 16px 16px; }
 .map a { position: absolute; border: 3px solid transparent; }
-.map a::after { content: attr(data-n); position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 50%; text-align: center; font-size: 14px; font-weight: 700; line-height: 26px; background: var(--mark); color: var(--text); }
+.map a::after { content: attr(data-n); position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 50%; text-align: center; font-size: 14px; font-weight: 700; line-height: 23px; background: #fff; color: var(--link); border: 1.5px solid var(--link); }
 .map a[data-n="7"]::after { right: 50%; }
-.map a:hover, .map a:focus-visible { border-color: var(--mark); background: rgba(255, 122, 47, .16); outline: 0; box-shadow: none; }
+.map a:hover, .map a:focus-visible { border-color: var(--link); background: rgba(31, 86, 184, .12); outline: 0; box-shadow: none; }
 .parts { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px 32px; }
 .parts li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; margin: 0; }
-.parts .k { background: var(--mark); color: var(--text); width: 26px; height: 26px; border-radius: 50%; text-align: center; font-size: 14px; font-weight: 700; line-height: 26px; }
+.parts .k { background: #fff; color: var(--link); border: 1.5px solid var(--link); width: 26px; height: 26px; border-radius: 50%; text-align: center; font-size: 14px; font-weight: 700; line-height: 23px; }
 
 /* Texto de la especificación */
 .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; }
@@ -168,12 +168,12 @@ th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; borde
 th { color: var(--soft); font-weight: 600; }
 td:first-child code { white-space: nowrap; }
 td.phrase { min-width: 260px; }
-code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #e9ecf0; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
-pre { background: var(--view); color: #eef1f4; border-radius: 3px; padding: 18px 20px; overflow-x: auto; font-size: .85rem; line-height: 1.55; margin: 14px 0 20px; }
+code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #e4ecf7; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+pre { background: var(--navy); color: #eaf2fc; border-radius: 3px; padding: 18px 20px; overflow-x: auto; font-size: .85rem; line-height: 1.55; margin: 14px 0 20px; }
 pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
 /* Un trozo de patrón: papel sobre la base de corte. */
 .scrap { padding: 20px; margin: 16px 0 22px; }
-.paper { background: var(--paper); color: var(--ink); font: 16px/20px var(--pixel); padding: 14px 18px 12px; overflow-x: auto; white-space: pre; width: fit-content; max-width: 100%; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); }
+.paper { background: var(--paper); color: var(--ink); font: 16px/20px var(--pixel); padding: 14px 18px 12px; overflow-x: auto; white-space: pre; width: fit-content; max-width: 100%; box-shadow: 0 4px 14px rgba(20, 38, 74, .2); }
 .swatch { display: inline-block; width: 28px; height: 14px; vertical-align: -2px; margin-right: 8px; border: 1px solid var(--text); }
 
 footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 20px 0 40px; font-size: .92rem; color: var(--soft); }
@@ -191,7 +191,7 @@ footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 20px 0 40
   .walker { width: 96px; height: 96px; background-size: 576px 288px; background-position-y: -96px; animation-name: walk-s; }
   .bench:has(.walker) { padding-bottom: 104px; }
   .walker { bottom: -104px; }
-  .map a::after { width: 16px; height: 16px; font-size: 10px; line-height: 16px; right: 1px; bottom: 1px; }
+  .map a::after { width: 16px; height: 16px; font-size: 10px; line-height: 14px; right: 1px; bottom: 1px; }
   .rows .opt { display: none; }
   .rows td > span { white-space: normal; }
   .rows td:last-child > span { width: min-content; }
