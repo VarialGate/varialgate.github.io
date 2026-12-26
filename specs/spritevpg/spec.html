@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SpriteVPG 2.6 specification · Varial Gate</title>
-<meta name="description" content="SpriteVPG 2.6 specification: the frame area, the animation table, the data zones and how to read them in code.">
+<title>SpriteVPG 2.7 specification · Varial Gate</title>
+<meta name="description" content="SpriteVPG 2.7 specification: the frame area, the animation table, the data zones and how to read them in code.">
 <meta name="theme-color" content="#cfe1f5">
 <link rel="canonical" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="en" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="es" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/spec.html">
-<meta property="og:title" content="SpriteVPG 2.6 specification · Varial Gate">
-<meta property="og:description" content="SpriteVPG 2.6 specification: the frame area, the animation table, the data zones and how to read them in code.">
+<meta property="og:title" content="SpriteVPG 2.7 specification · Varial Gate">
+<meta property="og:description" content="SpriteVPG 2.7 specification: the frame area, the animation table, the data zones and how to read them in code.">
 <meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot.spritevpg@4x.png">
 <link rel="stylesheet" href="spritevpg.css">
 </head>
@@ -22,10 +22,10 @@
   <a class="home" href="/">Varial Gate</a>
   <nav><a href="./">What it is</a><a href="spec.html" aria-current="page">Specification</a><a href="./#descargas">Downloads</a><a class="lang" href="es/spec.html" lang="es" hreflang="es">Español</a></nav>
 </header>
-<h1>Specification 2.6</h1>
+<h1>Specification 2.7</h1>
 <p class="lead">A <strong>sprite pattern</strong> is a PNG sprite sheet with everything needed to slice and animate it
 drawn in its margins.</p>
-<p class="muted">Version 2.6, 2026-12-25. <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>,
+<p class="muted">Version 2.7, 2026-12-26. <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>,
 <span class="kw">SHOULD</span> and <span class="kw">MAY</span> have their usual meaning in specifications
 (RFC 2119).</p>
 <div class="walker" aria-hidden="true"></div>
@@ -46,6 +46,7 @@ drawn in its margins.</p>
   <a href="#zonas">5. The information</a>
   <a class="sub" href="#z-rows">5.1 Table</a>
   <a class="sub" href="#direcciones">Directions</a>
+  <a class="sub" href="#grupos">Groups</a>
   <a class="sub" href="#eventos">Events</a>
   <a class="sub" href="#z-sheet">5.2 SHEET</a>
   <a class="sub" href="#z-subject">5.3 SUBJECT</a>
@@ -73,7 +74,7 @@ sits in fixed cells, a program can read it exactly.</p>
 <h2 id="vista"><span class="n">2</span> At a glance</h2>
 <figure class="view">
 <div class="map">
-  <img src="example/robot.spritevpg@4x.png" width="2160" height="1760" alt="Example sprite pattern. Top left, five rows of frames of a robot; to the right of each, its data: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Below, the zones SHEET, SUBJECT, PALETTE (10 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.6, the edit date and the address of the specification.">
+  <img src="example/robot.spritevpg@4x.png" width="2160" height="1760" alt="Example sprite pattern. Top left, five rows of frames of a robot; to the right of each, its data: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Below, the zones SHEET, SUBJECT, PALETTE (10 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.7, the edit date and the address of the specification.">
   <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:45.45%"></a>
   <a href="#z-rows" data-n="2" aria-label="Animation table" style="left:45.00%;top:0.00%;width:55.00%;height:49.77%"></a>
   <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:50.68%;width:49.44%;height:22.73%"></a>
@@ -181,7 +182,7 @@ HURT    5       80 110 300 130 110    ONCE  -
 NAME    FRAMES  MS/FRAME              PLAY  EVENTS</div></div>
 <div class="table-scroll"><table>
 <tr><th>Column</th><th>Value</th></tr>
-<tr><td><code>NAME</code></td><td>Letters, digits, <code>_</code> and <code>-</code>, 24 at most, unique in the sheet. Recommended: <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code></td></tr>
+<tr><td><code>NAME</code></td><td>Letters, digits, <code>_</code> and <code>-</code>, 24 at most, unique in the sheet. It may start with its <a href="#grupos">group</a> and a slash: <code>captain/walk</code>. Recommended: <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code></td></tr>
 <tr><td><code>FRAMES</code></td><td>How many frames the row has</td></tr>
 <tr><td><code>MS/FRAME</code></td><td>How long each frame lasts, in milliseconds: one number if all last the same, or one per frame separated by a space. <code>-</code> if <code>STILL</code></td></tr>
 <tr><td><code>PLAY</code></td><td><code>LOOP</code>, repeats; <code>ONCE</code>, plays once and holds the last frame; <code>STILL</code>, separate images, not an animation</td></tr>
@@ -221,6 +222,31 @@ NAME       FRAMES  MS/FRAME  PLAY  FACING  MIRROR</div></div>
   <li>A direction that is neither drawn nor in a <code>MIRROR</code> does not exist in the sheet.</li>
 </ul>
 
+<h4 id="grupos">Groups</h4>
+<div class="scrap view"><div class="paper">CAPTAIN/WALK_UP     4       140       LOOP
+CAPTAIN/WALK_DOWN   4       140       LOOP
+ROBOT/WALK_UP       4       140       LOOP
+ROBOT/WALK_DOWN     4       140       LOOP
+NAME                FRAMES  MS/FRAME  PLAY</div></div>
+<p>When a sheet holds several characters, objects or buildings, the slash says whose each row is. It is optional: a name
+without a slash belongs to no group.</p>
+<div class="must">
+<ul>
+  <li>It is written <code>GROUP/NAME</code>. The group id is what comes before the slash and, like the name, only has
+    letters, digits, <code>_</code> and <code>-</code>. There <span class="kw">MUST</span> be one slash at most, with
+    something on each side.</li>
+  <li>What is unique in the sheet is the full name: <code>captain/walk_up</code> and <code>robot/walk_up</code> can live
+    together. The 24 characters include the group and the slash.</li>
+  <li>It works the same for the drawings in <a href="#z-names"><code>NAMES</code></a>.</li>
+  <li><strong>A group can span several sheets.</strong> Across the sheets of one project, the same id
+    <span class="kw">MUST</span> mean the same thing: <code>captain/walk_up</code> in the heroes sheet and
+    <code>captain/face</code> in the portraits sheet belong to the same captain, even if the frame sizes differ. That
+    way their animations can be put together, or one sheet used as the reference for another.</li>
+  <li>The image does not say which project it belongs to. A program <span class="kw">MUST NOT</span> relate two sheets
+    just because they share an id: whoever uses them decides.</li>
+</ul>
+</div>
+
 <h4 id="eventos">Events</h4>
 <p>An attack does not do damage from its first frame, but when the fist lands. <code>HIT:3</code> says that happens on
 frame 3.</p>
@@ -230,7 +256,7 @@ frame 3.</p>
     alphabetically.</li>
   <li>Frames are <strong>counted from 1</strong> and <span class="kw">MUST</span> belong to the row. The event happens when
     that frame first shows; with <code>LOOP</code>, on every cycle.</li>
-  <li>The name follows the rules of <code>NAME</code>. It can repeat on several frames, but not on the same one.</li>
+  <li>The name follows the rules of <code>NAME</code>, but without a group. It can repeat on several frames, but not on the same one.</li>
   <li>A <code>STILL</code> row has no events. A program <span class="kw">MUST</span> ignore the ones it does not know.</li>
 </ul>
 </div>
@@ -326,7 +352,7 @@ line, with a label that says when it applies:</p>
 doubt, it is better to write “the third frame”.</p>
 
 <h3 id="barra"><span class="n">5.6</span> The footer bar</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 13:05 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.7                 2026-12-25 13:05 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -438,6 +464,7 @@ format is the image. Messages are in English; with <code>--lang es</code>, in Sp
 2.0 will keep reading every 2.x. The footer bar says which version each sheet was written with.</p>
 <div class="table-scroll"><table>
 <tr><th>Version</th><th>What changed</th></tr>
+<tr><td>2.7 (2026-12-26)</td><td><a href="#grupos">Groups</a>: <code>GROUP/NAME</code>, also across sheets</td></tr>
 <tr><td>2.6 (2026-12-25)</td><td><code>EVENTS</code> column and a new example</td></tr>
 <tr><td>2.5 (2026-11-26)</td><td>The author chooses and orders the palette</td></tr>
 <tr><td>2.4 (2026-11-25)</td><td>The automatic palette is a chain, each colour next to the closest one</td></tr>
@@ -454,7 +481,7 @@ states. Until then, anything needed goes in <code>AGENTS</code>.</p>
 
 </main>
 </div>
-<footer>SpriteVPG 2.6, by <a href="/">Varial Gate</a>. The specification and the font are free to use; the example is CC BY 4.0. Headings set in Saira, under the <a href="font/saira-LICENCIA.txt">SIL OFL 1.1 licence</a>.</footer>
+<footer>SpriteVPG 2.7, by <a href="/">Varial Gate</a>. The specification and the font are free to use; the example is CC BY 4.0. Headings set in Saira, under the <a href="font/saira-LICENCIA.txt">SIL OFL 1.1 licence</a>.</footer>
 </div>
 <script src="lang.js"></script>
 </body>

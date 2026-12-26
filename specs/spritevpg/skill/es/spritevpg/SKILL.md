@@ -1,6 +1,6 @@
 ---
 name: spritevpg
-description: Entender, recortar, validar, generar y ampliar sprite patterns SpriteVPG (Sprite Varial Pixel Gen) — hojas de sprites PNG con los frames limpios desde la esquina de arriba a la izquierda, una animación por fila con sus datos a la derecha en una tabla (nombre, frames, ms por frame, reproducción y, si los hay, los eventos: en qué frame golpea o pisa) cuyas cabeceras «NAME FRAMES MS/FRAME PLAY» van debajo de la última fila, y debajo las zonas SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (los colores con su código) y, opcionalmente, AGENTS (indicaciones IMPLEMENT y EXTEND para una IA), y una barra final con «SPRITEVPG 2.6» (y, a su derecha, la fecha de la última edición) y, debajo, «VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG». Úsalo cuando aparezca un fichero *.spritevpg.png o una hoja de sprites con ese aspecto, o cuando se pida crear, leer, importar en un motor, recortar, animar o añadir animaciones a una hoja de sprites en este formato.
+description: Entender, recortar, validar, generar y ampliar sprite patterns SpriteVPG (Sprite Varial Pixel Gen) — hojas de sprites PNG con los frames limpios desde la esquina de arriba a la izquierda, una animación por fila con sus datos a la derecha en una tabla (nombre, frames, ms por frame, reproducción y, si los hay, los eventos: en qué frame golpea o pisa) cuyas cabeceras «NAME FRAMES MS/FRAME PLAY» van debajo de la última fila, y debajo las zonas SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (los colores con su código) y, opcionalmente, AGENTS (indicaciones IMPLEMENT y EXTEND para una IA), y una barra final con «SPRITEVPG 2.7» (y, a su derecha, la fecha de la última edición) y, debajo, «VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG». Úsalo cuando aparezca un fichero *.spritevpg.png o una hoja de sprites con ese aspecto, o cuando se pida crear, leer, importar en un motor, recortar, animar o añadir animaciones a una hoja de sprites en este formato.
 ---
 
 # SpriteVPG: sprite patterns
@@ -35,6 +35,10 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   horizontal sirve para ese lado. Una fila que mira a otro sitio lo dice en su columna `FACING`, y si se voltea, en
   `MIRROR` (`NONE` si esa fila no se voltea aunque la hoja sí). Una fila con `FACING` propio no hereda el `MIRROR` de
   la hoja. Una dirección que no está dibujada ni en un `MIRROR` no existe.
+- **Grupos** (desde la 2.7): un nombre de fila o de dibujo puede llevar delante de quién es y una barra:
+  `CAPTAIN/WALK_UP`, `ROBOT/WALK_UP`. Todo lo que comparte ese id es del mismo personaje, objeto o edificio, **también en
+  otras hojas del mismo proyecto** (`captain/face` en la de retratos), aunque los frames midan distinto. Sin barra, no
+  hay grupo. La imagen no dice de qué proyecto es: no relaciones dos hojas por su id si no te dicen que van juntas.
 - **`SHEET`**: `NAME: …` y los grupos `FRAME` (`WIDTH`, `HEIGHT`), `GRID` (`COLUMNS`, `ROWS`) y, opcional, `PIVOT`
   (`X`, `Y`: el punto del frame por el que se coloca en el juego; lo marcan unas muescas rosas en el borde). Un grupo
   es su nombre en una línea y sus datos sangrados debajo, uno por línea. Las medidas van en píxeles.
@@ -59,7 +63,7 @@ es una etiqueta y un valor simple (`ETIQUETA: valor`), o una celda de una tabla 
   después, un nombre por celda en el orden de las columnas; `_` es «sin nombre»). Son únicos en toda la hoja. En
   el JSON, `"names": ["sword", "wooden_shield", "_", "brass_key"]` en la fila; `read` guarda cada frame con su
   nombre.
-- **Barra final**, en dos líneas: `SPRITEVPG 2.6` y, debajo, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. En la primera, a la derecha, puede ir la última edición de la hoja: `2026-11-24 09:30 UTC` (en el JSON, `"edited": "2026-11-24 09:30"`). `make` pone la hora actual si el JSON no trae `edited`; al modificar una hoja, quita o actualiza ese dato para que la fecha sea la del cambio.
+- **Barra final**, en dos líneas: `SPRITEVPG 2.7` y, debajo, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. En la primera, a la derecha, puede ir la última edición de la hoja: `2026-11-24 09:30 UTC` (en el JSON, `"edited": "2026-11-24 09:30"`). `make` pone la hora actual si el JSON no trae `edited`; al modificar una hoja, quita o actualiza ese dato para que la fecha sea la del cambio.
 - Texto en mayúsculas con la fuente SpriteVPG 4×6, en celdas de 5×8 px, tinta `#1F2A44` sobre papel `#F3EEDD`. Lo
   leído vuelve en mayúsculas.
 
@@ -131,7 +135,8 @@ español).
    ```
 
    Una entrada por fila, en orden. `ms`: un número (todos los frames igual) o una lista (uno por frame). Sin `ms`,
-   imágenes sueltas. Nombres de fila en minúsculas: `[a-z0-9_-]`. `kind`, `view`, `facing` y `description` son
+   imágenes sueltas. Nombres de fila en minúsculas: `[a-z0-9_-]`, y si la hoja reúne varios personajes u objetos,
+   con su grupo delante: `captain/walk_up`. `kind`, `view`, `facing` y `description` son
    opcionales, pero ponlos siempre que los sepas: es lo que le dice a otra IA qué está importando. `mirror`: la
    dirección contraria en horizontal de `facing`, si el dibujo sirve volteado. Con varias direcciones, cada fila
    lleva la suya: `{ "name": "walk_up", "ms": 110, "loop": "loop", "facing": "up" }`,

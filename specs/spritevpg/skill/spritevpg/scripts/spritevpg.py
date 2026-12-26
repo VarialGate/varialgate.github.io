@@ -29,7 +29,7 @@ import argparse, datetime, json, os, re, sys, unicodedata
 
 from PIL import Image
 
-FORMAT, VERSION = 'spritevpg', '2.6'
+FORMAT, VERSION = 'spritevpg', '2.7'
 URL = 'varialgate.github.io/specs/spritevpg'      # lo que se escribe en la barra final
 
 # ---------------------------------------------------------------- idioma ----
@@ -148,6 +148,8 @@ HFLIP = {'left': 'right', 'right': 'left', 'down-left': 'down-right', 'down-righ
 # únicos en toda la hoja: {"name": "items", "names": ["sword", "_", "key"]}.
 # 2.6: una animación puede llevar "events": lo que pasa en el juego en un frame
 # concreto, contando desde 1: {"name": "attack", "events": {"hit": [3]}}.
+# 2.7: el nombre de una fila o de un dibujo puede llevar delante su grupo y una
+# barra: "captain/walk_up". El mismo grupo puede estar en varias hojas.
 # Una fila sin "ms" son imágenes sueltas (no es una animación).
 # 1.1: una fila puede llevar "facing" (manda sobre el de la hoja) y "mirror"
 # (una dirección, o "none" si esa fila no se voltea aunque la hoja sí). Una
@@ -694,6 +696,26 @@ def make(sheet_path, card_path, out, preview=0):
             out.replace('.png', f'@{preview}x.png'))
     return card, img
 
+NAME = re.compile(r'[a-z0-9_\-]+(/[a-z0-9_\-]+)?')     # 2.7: con su grupo delante, si lo tiene
+
+def group_of(name):
+    """2.7: de quién es una fila o un dibujo (`captain/walk_up` → `captain`), o None."""
+    return name.split('/')[0] if '/' in name else None
+
+def groups_of(card):
+    """Los grupos de la hoja, en el orden en que salen, con sus filas y dibujos."""
+    out = {}
+    for row in card['rows']:
+        for n in [row['name']] + (row.get('names') or []):
+            if group_of(n):
+                out.setdefault(group_of(n), []).append(n.split('/', 1)[1])
+    return out
+
+def safe(name):
+    """El nombre, como ruta: el grupo es una carpeta. Lo que venga mal escrito en
+    la imagen no puede salirse de la carpeta de salida."""
+    return '/'.join(re.sub(r'[^a-z0-9_\-]', '_', p) or '_' for p in name.split('/')[:2])
+
 def slug(name):
     s = unicodedata.normalize('NFD', name.lower())
     return re.sub(r'[^a-z0-9]+', '_', ''.join(c for c in s if not unicodedata.combining(c))).strip('_') or 'sprite'
@@ -716,15 +738,17 @@ def read(path, outdir, gifs=False):
               ensure_ascii=False, indent=2)
     for r, row in enumerate(card['rows']):
         fr = [sheet.crop((c * fw, r * fh, (c + 1) * fw, (r + 1) * fh)) for c in range(row['frames'])]
-        d = os.path.join(outdir, row['name'])
+        d = os.path.join(outdir, safe(row['name']))
         os.makedirs(d, exist_ok=True)
         named = row.get('names') or []
         for c, f in enumerate(fr):                 # con nombre, el fichero se llama como el dibujo
             n = named[c] if c < len(named) and named[c] != '_' else str(c)
-            f.save(os.path.join(d, f'{n}.png'))
+            path = os.path.join(d, f'{safe(n)}.png')
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            f.save(path)
         if gifs and row.get('ms'):
             big = [f.resize((fw * 4, fh * 4), Image.NEAREST) for f in fr]
-            big[0].save(os.path.join(outdir, f'{row["name"]}.gif'), save_all=True, append_images=big[1:],
+            big[0].save(os.path.join(outdir, f'{safe(row["name"])}.gif'), save_all=True, append_images=big[1:],
                         duration=row['ms'], loop=0 if row['loop'] == 'loop' else 1, disposal=2)
     return card, k
 
@@ -779,17 +803,17 @@ def validate(card):
                 err.append(tr(f'row {r}: one name per frame is needed (“_” if it has none)',
                              f'fila {r}: hace falta un nombre por frame («_» si no tiene)'))
             for x in row['names']:
-                if not re.fullmatch(r'[a-z0-9_\-]+', str(x)):
-                    err.append(tr(f'row {r}: the name “{x}” may only use a-z, 0-9, _ and -',
-                                 f'fila {r}: el nombre «{x}» solo admite a-z, 0-9, _ y -'))
+                if not NAME.fullmatch(str(x)):
+                    err.append(tr(f'row {r}: the name “{x}” may only use a-z, 0-9, _ and -, and one / after its group',
+                                 f'fila {r}: el nombre «{x}» solo admite a-z, 0-9, _ y -, y una / tras su grupo'))
                 elif x != '_' and x in cells:
                     err.append(tr(f'row {r}: drawing name repeated in the sheet ({x})',
                                  f'fila {r}: nombre de dibujo repetido en la hoja ({x})'))
                 cells.add(x)
         n = row.get('name', '')
-        if not re.fullmatch(r'[a-z0-9_\-]+', n):
-            err.append(tr(f'row {r}: name may only use a-z, 0-9, _ and -',
-                         f'fila {r}: name solo admite a-z, 0-9, _ y -'))
+        if not NAME.fullmatch(n):
+            err.append(tr(f'row {r}: name may only use a-z, 0-9, _ and -, and one / after its group',
+                         f'fila {r}: name solo admite a-z, 0-9, _ y -, y una / tras su grupo'))
         if n in names:
             err.append(tr(f'row {r}: repeated name ({n})',
                          f'fila {r}: nombre repetido ({n})'))
@@ -854,6 +878,8 @@ def summary(card):
         else:
             out.append(f'- {tr("row", "fila")} {r}: {row["name"]}, {row["frames"]} '
                        + tr('still images', 'imágenes sueltas') + turn(row))
+    for g, own in groups_of(card).items():         # 2.7
+        out.append(tr(f'Group {g}: ', f'Grupo {g}: ') + ', '.join(own))
     if card.get('body'):
         b = card['body']
         out.append(tr(f'The body at rest takes {b["w"]}x{b["h"]} px inside the frame, from {b["x"]},{b["y"]}.',

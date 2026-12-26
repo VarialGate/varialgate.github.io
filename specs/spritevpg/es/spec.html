@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Especificación SpriteVPG 2.6 · Varial Gate</title>
-<meta name="description" content="Especificación de SpriteVPG 2.6: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
+<title>Especificación SpriteVPG 2.7 · Varial Gate</title>
+<meta name="description" content="Especificación de SpriteVPG 2.7: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
 <meta name="theme-color" content="#cfe1f5">
 <link rel="canonical" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="en" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="es" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/spec.html">
-<meta property="og:title" content="Especificación SpriteVPG 2.6 · Varial Gate">
-<meta property="og:description" content="Especificación de SpriteVPG 2.6: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
+<meta property="og:title" content="Especificación SpriteVPG 2.7 · Varial Gate">
+<meta property="og:description" content="Especificación de SpriteVPG 2.7: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
 <meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot-es.spritevpg@4x.png">
 <link rel="stylesheet" href="../spritevpg.css">
 </head>
@@ -22,10 +22,10 @@
   <a class="home" href="/">Varial Gate</a>
   <nav><a href="./">Qué es</a><a href="spec.html" aria-current="page">Especificación</a><a href="./#descargas">Descargas</a><a class="lang" href="../spec.html" lang="en" hreflang="en">English</a></nav>
 </header>
-<h1>Especificación 2.6</h1>
+<h1>Especificación 2.7</h1>
 <p class="lead">Un <strong>sprite pattern</strong> es una hoja de sprites PNG que lleva dibujado en los márgenes todo lo
 necesario para cortarla y animarla.</p>
-<p class="muted">Versión 2.6, del 25-12-2026. <span class="kw">DEBE</span>, <span class="kw">NO DEBE</span>,
+<p class="muted">Versión 2.7, del 26-12-2026. <span class="kw">DEBE</span>, <span class="kw">NO DEBE</span>,
 <span class="kw">DEBERÍA</span> y <span class="kw">PUEDE</span> tienen el sentido habitual de las especificaciones
 (RFC 2119).</p>
 <div class="walker" aria-hidden="true"></div>
@@ -46,6 +46,7 @@ necesario para cortarla y animarla.</p>
   <a href="#zonas">5. La información</a>
   <a class="sub" href="#z-rows">5.1 Tabla</a>
   <a class="sub" href="#direcciones">Direcciones</a>
+  <a class="sub" href="#grupos">Grupos</a>
   <a class="sub" href="#eventos">Eventos</a>
   <a class="sub" href="#z-sheet">5.2 SHEET</a>
   <a class="sub" href="#z-subject">5.3 SUBJECT</a>
@@ -72,7 +73,7 @@ lee de forma exacta.</p>
 <h2 id="vista"><span class="n">2</span> Un vistazo</h2>
 <figure class="view">
 <div class="map">
-  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.6, la fecha de edición y la dirección de la especificación.">
+  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.7, la fecha de edición y la dirección de la especificación.">
   <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:44.64%"></a>
   <a href="#z-rows" data-n="2" aria-label="Tabla de animaciones" style="left:45.00%;top:0.00%;width:55.00%;height:48.88%"></a>
   <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:49.78%;width:49.44%;height:22.32%"></a>
@@ -182,7 +183,7 @@ HURT    5       80 110 300 130 110    ONCE  -
 NAME    FRAMES  MS/FRAME              PLAY  EVENTS</div></div>
 <div class="table-scroll"><table>
 <tr><th>Columna</th><th>Valor</th></tr>
-<tr><td><code>NAME</code></td><td>Letras, cifras, <code>_</code> y <code>-</code>, 24 como mucho y sin repetir en la hoja. Recomendados: <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code></td></tr>
+<tr><td><code>NAME</code></td><td>Letras, cifras, <code>_</code> y <code>-</code>, 24 como mucho y sin repetir en la hoja. Puede llevar delante su <a href="#grupos">grupo</a> y una barra: <code>captain/walk</code>. Recomendados: <code>idle</code>, <code>walk</code>, <code>run</code>, <code>jump</code>, <code>attack</code>, <code>hurt</code>, <code>death</code></td></tr>
 <tr><td><code>FRAMES</code></td><td>Cuántos frames tiene la fila</td></tr>
 <tr><td><code>MS/FRAME</code></td><td>Milisegundos que dura cada frame: un número si todos duran igual, o uno por frame separados por un espacio. <code>-</code> si es <code>STILL</code></td></tr>
 <tr><td><code>PLAY</code></td><td><code>LOOP</code>, en bucle; <code>ONCE</code>, una vez y se queda en el último frame; <code>STILL</code>, imágenes sueltas, no una animación</td></tr>
@@ -223,6 +224,31 @@ NAME       FRAMES  MS/FRAME  PLAY  FACING  MIRROR</div></div>
   <li>Una dirección que no está dibujada ni en un <code>MIRROR</code> no existe en la hoja.</li>
 </ul>
 
+<h4 id="grupos">Grupos</h4>
+<div class="scrap view"><div class="paper">CAPTAIN/WALK_UP     4       140       LOOP
+CAPTAIN/WALK_DOWN   4       140       LOOP
+ROBOT/WALK_UP       4       140       LOOP
+ROBOT/WALK_DOWN     4       140       LOOP
+NAME                FRAMES  MS/FRAME  PLAY</div></div>
+<p>Cuando una hoja reúne varios personajes, objetos o edificios, la barra dice de quién es cada fila. Es opcional: un nombre
+sin barra no pertenece a ningún grupo.</p>
+<div class="must">
+<ul>
+  <li>Se escribe <code>GRUPO/NOMBRE</code>. El id del grupo es lo que va antes de la barra y, como el nombre, solo lleva
+    letras, cifras, <code>_</code> y <code>-</code>. <span class="kw">DEBE</span> haber una barra como mucho, con algo a
+    cada lado.</li>
+  <li>Lo que no se repite en la hoja es el nombre completo: <code>captain/walk_up</code> y <code>robot/walk_up</code>
+    conviven. Los 24 caracteres incluyen el grupo y la barra.</li>
+  <li>Vale igual para los dibujos de <a href="#z-names"><code>NAMES</code></a>.</li>
+  <li><strong>Un grupo puede repartirse entre varias hojas.</strong> En las hojas de un mismo proyecto, el mismo id
+    <span class="kw">DEBE</span> ser lo mismo en todas: <code>captain/walk_up</code> en la hoja de héroes y
+    <code>captain/face</code> en la de retratos son del mismo capitán, aunque los frames midan distinto. Así se pueden
+    juntar sus animaciones o usar una hoja como referencia de otra.</li>
+  <li>La imagen no dice de qué proyecto es. Un programa <span class="kw">NO DEBE</span> relacionar dos hojas solo porque
+    compartan un id: lo decide quien las usa.</li>
+</ul>
+</div>
+
 <h4 id="eventos">Eventos</h4>
 <p>Un ataque no hace daño desde que empieza, sino cuando el puño llega. <code>HIT:3</code> dice que eso ocurre en el
 frame 3.</p>
@@ -232,7 +258,7 @@ frame 3.</p>
     mismo frame, por orden alfabético.</li>
   <li>El frame <strong>se cuenta desde 1</strong> y <span class="kw">DEBE</span> ser de su fila. El evento ocurre cuando
     ese frame empieza a verse; con <code>LOOP</code>, en cada vuelta.</li>
-  <li>El nombre sigue las reglas de <code>NAME</code>. Puede repetirse en varios frames, pero no en el mismo.</li>
+  <li>El nombre sigue las reglas de <code>NAME</code>, pero sin grupo. Puede repetirse en varios frames, pero no en el mismo.</li>
   <li>Una fila <code>STILL</code> no tiene eventos. Un programa <span class="kw">DEBE</span> ignorar los que no
     conoce.</li>
 </ul>
@@ -328,7 +354,7 @@ por línea, con una etiqueta que dice cuándo se aplica:</p>
 para que no haya dudas, mejor escribir «el tercer frame».</p>
 
 <h3 id="barra"><span class="n">5.6</span> La barra final</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.6                 2026-12-25 13:05 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.7                 2026-12-25 13:05 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -445,6 +471,7 @@ es la imagen. Los mensajes salen en inglés; con <code>--lang es</code>, en espa
 la 2.0 seguirá leyendo todas las 2.x. La barra final dice con qué versión se escribió cada hoja.</p>
 <div class="table-scroll"><table>
 <tr><th>Versión</th><th>Qué cambió</th></tr>
+<tr><td>2.7 (26-12-2026)</td><td><a href="#grupos">Grupos</a>: <code>GRUPO/NOMBRE</code>, también entre hojas</td></tr>
 <tr><td>2.6 (25-12-2026)</td><td>Columna <code>EVENTS</code> y ejemplo nuevo</td></tr>
 <tr><td>2.5 (26-11-2026)</td><td>La paleta la elige y la ordena el autor</td></tr>
 <tr><td>2.4 (25-11-2026)</td><td>La paleta automática va en cadena, cada color junto al más parecido</td></tr>
@@ -461,7 +488,7 @@ de enganche y los estados de objetos. Mientras tanto, lo que haga falta se cuent
 
 </main>
 </div>
-<footer>SpriteVPG 2.6, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="../font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
+<footer>SpriteVPG 2.7, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="../font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
 </div>
 <script src="../lang.js"></script>
 </body>

@@ -1,6 +1,6 @@
 ---
 name: spritevpg
-description: Understand, slice, validate, create and extend SpriteVPG (Sprite Varial Pixel Gen) sprite patterns — PNG sprite sheets with clean frames from the top left corner, one animation per row with its data on the right in a table (name, frames, ms per frame, playback and, if any, events, that is, on which frame it hits or steps) whose “NAME FRAMES MS/FRAME PLAY” headers go below the last row, and below them the zones SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (the colours with their codes) and, optionally, AGENTS (IMPLEMENT and EXTEND directions for an AI), and a footer bar with “SPRITEVPG 2.6” (and, on its right, the date of the last edit) and, below, “VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG”. Use it when a *.spritevpg.png file or a sprite sheet that looks like this appears, or when asked to create, read, import into an engine, slice, animate or add animations to a sprite sheet in this format.
+description: Understand, slice, validate, create and extend SpriteVPG (Sprite Varial Pixel Gen) sprite patterns — PNG sprite sheets with clean frames from the top left corner, one animation per row with its data on the right in a table (name, frames, ms per frame, playback and, if any, events, that is, on which frame it hits or steps) whose “NAME FRAMES MS/FRAME PLAY” headers go below the last row, and below them the zones SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (the colours with their codes) and, optionally, AGENTS (IMPLEMENT and EXTEND directions for an AI), and a footer bar with “SPRITEVPG 2.7” (and, on its right, the date of the last edit) and, below, “VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG”. Use it when a *.spritevpg.png file or a sprite sheet that looks like this appears, or when asked to create, read, import into an engine, slice, animate or add animations to a sprite sheet in this format.
 ---
 
 # SpriteVPG: sprite patterns
@@ -35,6 +35,10 @@ fact is a label and a simple value (`LABEL: value`), or a cell in a table under 
   when flipped horizontally. A row that faces elsewhere says so in its `FACING` column and, if it can be flipped, in
   `MIRROR` (`NONE` if that row is not flipped even though the sheet is). A row with its own `FACING` does not inherit
   the `MIRROR` of the sheet. A direction that is neither drawn nor in a `MIRROR` does not exist.
+- **Groups** (since 2.7): the name of a row or drawing may start with whose it is and a slash: `CAPTAIN/WALK_UP`,
+  `ROBOT/WALK_UP`. Everything that shares that id is the same character, object or building, **also in other sheets of the
+  same project** (`captain/face` in the portraits one), even if the frame sizes differ. No slash, no group. The image does
+  not say which project it belongs to: do not relate two sheets by id unless you are told they go together.
 - **`SHEET`**: `NAME: …` and the groups `FRAME` (`WIDTH`, `HEIGHT`), `GRID` (`COLUMNS`, `ROWS`) and, optionally,
   `PIVOT` (`X`, `Y`: the point of the frame used to place it in the game; pink notches on the border mark it). A group
   is its name on one line and its facts indented below, one per line. Measurements are in pixels.
@@ -58,7 +62,7 @@ fact is a label and a simple value (`LABEL: value`), or a cell in a table under 
   graphics. One line per row: `ITEMS: SWORD WOODEN_SHIELD _ BRASS_KEY` (the key is the name of the row; then, one name
   per cell in column order; `_` means “no name”). They are unique in the whole sheet. In the JSON,
   `"names": ["sword", "wooden_shield", "_", "brass_key"]` in the row; `read` saves each frame under its name.
-- **Footer bar**, on two lines: `SPRITEVPG 2.6` and, below, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. The first one may
+- **Footer bar**, on two lines: `SPRITEVPG 2.7` and, below, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. The first one may
   carry the last edit of the sheet on its right: `2026-11-24 09:30 UTC` (in the JSON, `"edited": "2026-11-24 09:30"`).
   `make` writes the current time if the JSON has no `edited`; when you change a sheet, remove or update that value so
   that the date is that of the change.
@@ -133,7 +137,8 @@ system in Spanish; `--lang en` or `--lang es` forces one.
    ```
 
    One entry per row, in order. `ms`: a number (all frames the same) or a list (one per frame). Without `ms`, still
-   images. Row names in lower case: `[a-z0-9_-]`. `kind`, `view`, `facing` and `description` are optional, but include
+   images. Row names in lower case: `[a-z0-9_-]`, and if the sheet holds several characters or objects, with
+   their group first: `captain/walk_up`. `kind`, `view`, `facing` and `description` are optional, but include
    them whenever you know them: they tell another AI what it is importing. `mirror`: the horizontal opposite of
    `facing`, if the drawing works flipped. With several directions, each row has its own:
    `{ "name": "walk_up", "ms": 110, "loop": "loop", "facing": "up" }`,
