@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Especificación SpriteVPG 2.7 · Varial Gate</title>
-<meta name="description" content="Especificación de SpriteVPG 2.7: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
+<title>Especificación SpriteVPG 2.8 · Varial Gate</title>
+<meta name="description" content="Especificación de SpriteVPG 2.8: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
 <meta name="theme-color" content="#cfe1f5">
 <link rel="canonical" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="en" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="es" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/spec.html">
-<meta property="og:title" content="Especificación SpriteVPG 2.7 · Varial Gate">
-<meta property="og:description" content="Especificación de SpriteVPG 2.7: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
+<meta property="og:title" content="Especificación SpriteVPG 2.8 · Varial Gate">
+<meta property="og:description" content="Especificación de SpriteVPG 2.8: la zona de frames, la tabla de animaciones, las zonas de datos y cómo leerlas con un programa.">
 <meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot-es.spritevpg@4x.png">
 <link rel="stylesheet" href="../spritevpg.css">
 </head>
@@ -22,10 +22,10 @@
   <a class="home" href="/">Varial Gate</a>
   <nav><a href="./">Qué es</a><a href="spec.html" aria-current="page">Especificación</a><a href="./#descargas">Descargas</a><a class="lang" href="../spec.html" lang="en" hreflang="en">English</a></nav>
 </header>
-<h1>Especificación 2.7</h1>
+<h1>Especificación 2.8</h1>
 <p class="lead">Un <strong>sprite pattern</strong> es una hoja de sprites PNG que lleva dibujado en los márgenes todo lo
 necesario para cortarla y animarla.</p>
-<p class="muted">Versión 2.7, del 26-12-2026. <span class="kw">DEBE</span>, <span class="kw">NO DEBE</span>,
+<p class="muted">Versión 2.8, del 30-12-2026. <span class="kw">DEBE</span>, <span class="kw">NO DEBE</span>,
 <span class="kw">DEBERÍA</span> y <span class="kw">PUEDE</span> tienen el sentido habitual de las especificaciones
 (RFC 2119).</p>
 <div class="walker" aria-hidden="true"></div>
@@ -50,8 +50,10 @@ necesario para cortarla y animarla.</p>
   <a class="sub" href="#eventos">Eventos</a>
   <a class="sub" href="#z-sheet">5.2 SHEET</a>
   <a class="sub" href="#z-subject">5.3 SUBJECT</a>
+  <a class="sub" href="#escenas">Escenas</a>
   <a class="sub" href="#z-palette">5.4 PALETTE</a>
   <a class="sub" href="#z-agents">5.5 AGENTS</a>
+  <a class="sub" href="#notas">Indicaciones de una parte</a>
   <a class="sub" href="#barra">5.6 Barra final</a>
   <a class="sub" href="#z-names">5.7 NAMES</a>
   <a href="#vistas">6. Las vistas</a>
@@ -73,7 +75,7 @@ lee de forma exacta.</p>
 <h2 id="vista"><span class="n">2</span> Un vistazo</h2>
 <figure class="view">
 <div class="map">
-  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.7, la fecha de edición y la dirección de la especificación.">
+  <img src="../example/robot-es.spritevpg@4x.png" width="2160" height="1792" alt="Sprite pattern de ejemplo. Arriba a la izquierda, cinco filas de frames de un robot; a la derecha de cada una, sus datos: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Debajo, las zonas SHEET, SUBJECT, PALETTE (10 colores con su código) y AGENTS, y la barra final con SPRITEVPG 2.8, la fecha de edición y la dirección de la especificación.">
   <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:44.64%"></a>
   <a href="#z-rows" data-n="2" aria-label="Tabla de animaciones" style="left:45.00%;top:0.00%;width:55.00%;height:48.88%"></a>
   <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:49.78%;width:49.44%;height:22.32%"></a>
@@ -301,7 +303,7 @@ BODY
 hoja.</p>
 <div class="table-scroll"><table>
 <tr><th>Dato</th><th>Valor</th></tr>
-<tr><td><code>KIND</code></td><td><code>CHARACTER</code>, <code>CREATURE</code>, <code>ITEM</code> (objeto que se coge o se usa), <code>PROP</code> (decorado), <code>BUILDING</code>, <code>EFFECT</code>, <code>TILE</code> o <code>UI</code></td></tr>
+<tr><td><code>KIND</code></td><td><code>CHARACTER</code>, <code>CREATURE</code>, <code>ITEM</code> (objeto que se coge o se usa), <code>PROP</code> (decorado), <code>BUILDING</code>, <code>EFFECT</code>, <code>TILE</code>, <code>UI</code> o <a href="#escenas"><code>SCENE</code></a> (una imagen terminada, con su propio fondo)</td></tr>
 <tr><td><code>VIEW</code></td><td>Una de las <a href="#vistas">seis vistas</a></td></tr>
 <tr><td><code>FACING</code></td><td>Hacia dónde mira: <code>RIGHT</code>, <code>LEFT</code>, <code>UP</code>, <code>DOWN</code>, <code>DOWN-RIGHT</code>, <code>DOWN-LEFT</code>, <code>UP-RIGHT</code> o <code>UP-LEFT</code></td></tr>
 <tr><td><code>MIRROR</code></td><td>La dirección para la que sirve volteado. Si falta, la hoja no dice que se pueda voltear</td></tr>
@@ -310,6 +312,19 @@ hoja.</p>
 </table></div>
 <p>La celda es mayor que el cuerpo, así que para colisionar o seleccionar se usa <code>BODY</code>, no la celda. Se mide en
 el primer frame de <code>idle</code> o, si no hay, de la primera fila.</p>
+
+<h4 id="escenas">Escenas y retratos</h4>
+<p><code>KIND: SCENE</code> dice que <strong>cada dibujo de la hoja es una imagen terminada, con su propio fondo</strong>,
+pintada hasta los cuatro bordes de su celda: un paisaje, un interior, la fachada de una tienda o un retrato con fondo. Cuál de
+ellas lo dicen <code>DESC</code>, los <a href="#z-names">nombres</a> y las notas.</p>
+<div class="must">
+<ul>
+  <li>El fondo es parte del dibujo: un programa <span class="kw">NO DEBE</span> quitarlo ni mover el dibujo dentro de su
+    celda.</li>
+  <li>Una celda no continúa en la de al lado. Si los bordes tienen que encajar, es un <code>TILE</code>.</li>
+  <li>Un retrato con el fondo transparente no es una <code>SCENE</code>.</li>
+</ul>
+</div>
 
 <h3 id="z-palette"><span class="n">5.4</span> <code>PALETTE</code>: con qué colores</h3>
 <p>Quien solo mira la imagen no puede sacar de los píxeles los valores exactos. Aquí están, para ampliar la hoja sin
@@ -353,8 +368,24 @@ por línea, con una etiqueta que dice cuándo se aplica:</p>
 <p>Una IA <span class="kw">DEBERÍA</span> seguirlas y, si no puede cumplir alguna, decirlo. Los frames se cuentan desde 1;
 para que no haya dudas, mejor escribir «el tercer frame».</p>
 
+<h4 id="notas">Indicaciones de una parte</h4>
+<div class="scrap view"><div class="paper">NOTE:      OCEAN: PLAYA Y MAR, PIEDRA CLARA, PALMERAS.
+NOTE:      VOLCANO: CENIZA Y LAVA, BASALTO.
+NOTE:      HOST: EL PALACIO DE QUIEN GOBIERNA.
+NOTE:      TAVERN: CANTINA CON UNA JARRA DE NEÓN.</div></div>
+<p>Si una indicación es solo de una parte de la hoja, <span class="kw">DEBERÍA</span> empezar por su nombre y dos puntos. Con
+cualquiera de las etiquetas, el nombre puede ser:</p>
+<ul>
+  <li>un <a href="#grupos">grupo</a>, para todo lo que tiene: <code>OCEAN</code>;</li>
+  <li>una fila o un dibujo, con su nombre completo: <code>OCEAN/HOST</code>;</li>
+  <li>lo que va después de la barra, para todas las filas o dibujos que se llaman así en cualquier grupo: <code>HOST</code>
+    vale para <code>OCEAN/HOST</code> y <code>VOLCANO/HOST</code>.</li>
+</ul>
+<p>A un mismo dibujo le pueden tocar varias. Si lo que va antes de los dos puntos no es un nombre de la hoja, la indicación es
+de toda ella.</p>
+
 <h3 id="barra"><span class="n">5.6</span> La barra final</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.7                 2026-12-25 13:05 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.8                 2026-12-25 13:05 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -372,6 +403,10 @@ VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
          LEATHER_HELMET MAGIC_RING
 ITEMS_2: GOLD_COIN _ BLUE_GEM AMULET</div></div>
 <p>Opcional, para colecciones de gráficos en las que cada celda es una cosa distinta.</p>
+<p>Cuando las columnas también significan algo, el <a href="#grupos">grupo</a> dice la fila, y el nombre, la columna. No hace
+falta nombrar las columnas aparte:</p>
+<div class="scrap view"><div class="paper">OCEAN:   OCEAN/HOST OCEAN/SHIPYARD OCEAN/TAVERN
+VOLCANO: VOLCANO/HOST VOLCANO/SHIPYARD VOLCANO/TAVERN</div></div>
 <div class="must">
 <ul>
   <li>Una línea por fila: el nombre de la fila y, después, <strong>un nombre por celda</strong> en el orden de las
@@ -467,10 +502,11 @@ es la imagen. Los mensajes salen en inglés; con <code>--lang es</code>, en espa
 <p>También se puede recortar antes con <code>spritevpg.py read</code>.</p>
 
 <h2 id="futuro"><span class="n">10</span> Versiones</h2>
-<p>Una versión 2.x solo puede añadir datos opcionales, columnas o zonas. Como un lector se salta lo que no conoce, uno de
+<p>Una versión 2.x solo puede añadir datos opcionales, valores, columnas o zonas. Como un lector se salta lo que no conoce, uno de
 la 2.0 seguirá leyendo todas las 2.x. La barra final dice con qué versión se escribió cada hoja.</p>
 <div class="table-scroll"><table>
 <tr><th>Versión</th><th>Qué cambió</th></tr>
+<tr><td>2.8 (30-12-2026)</td><td><a href="#escenas"><code>KIND: SCENE</code></a>, para escenas y retratos con fondo, e <a href="#notas">indicaciones de una parte</a> de la hoja</td></tr>
 <tr><td>2.7 (26-12-2026)</td><td><a href="#grupos">Grupos</a>: <code>GRUPO/NOMBRE</code>, también entre hojas</td></tr>
 <tr><td>2.6 (25-12-2026)</td><td>Columna <code>EVENTS</code> y ejemplo nuevo</td></tr>
 <tr><td>2.5 (26-11-2026)</td><td>La paleta la elige y la ordena el autor</td></tr>
@@ -488,7 +524,7 @@ de enganche y los estados de objetos. Mientras tanto, lo que haga falta se cuent
 
 </main>
 </div>
-<footer>SpriteVPG 2.7, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="../font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
+<footer>SpriteVPG 2.8, de <a href="/">Varial Gate</a>. La especificación y la fuente son de uso libre; el ejemplo, CC BY 4.0. Titulares en Saira, con <a href="../font/saira-LICENCIA.txt">licencia SIL OFL 1.1</a>.</footer>
 </div>
 <script src="../lang.js"></script>
 </body>

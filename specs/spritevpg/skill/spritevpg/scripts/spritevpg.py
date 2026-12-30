@@ -29,7 +29,7 @@ import argparse, datetime, json, os, re, sys, unicodedata
 
 from PIL import Image
 
-FORMAT, VERSION = 'spritevpg', '2.7'
+FORMAT, VERSION = 'spritevpg', '2.8'
 URL = 'varialgate.github.io/specs/spritevpg'      # lo que se escribe en la barra final
 
 # ---------------------------------------------------------------- idioma ----
@@ -121,7 +121,7 @@ RULE = (154, 163, 181, 255)      # reglas entre filas
 PIVOT = (214, 51, 108, 255)      # muescas del punto de apoyo
 
 LOOPS = ('loop', 'once')
-KINDS = ('character', 'creature', 'item', 'prop', 'building', 'effect', 'tile', 'ui')
+KINDS = ('character', 'creature', 'item', 'prop', 'building', 'effect', 'tile', 'ui', 'scene')
 VIEWS = ('side', 'front', 'three-quarter', 'near-top-down', 'top-down', 'isometric')
 DIRS = ('down', 'up', 'left', 'right', 'down-left', 'down-right', 'up-left', 'up-right')
 # MIRROR (1.1): la dirección que se obtiene volteando el dibujo en horizontal.
@@ -150,6 +150,9 @@ HFLIP = {'left': 'right', 'right': 'left', 'down-left': 'down-right', 'down-righ
 # concreto, contando desde 1: {"name": "attack", "events": {"hit": [3]}}.
 # 2.7: el nombre de una fila o de un dibujo puede llevar delante su grupo y una
 # barra: "captain/walk_up". El mismo grupo puede estar en varias hojas.
+# 2.8: "kind": "scene", cada dibujo es una imagen terminada con su propio fondo; y
+# una indicación de "agents" que empieza por un grupo o un nombre y dos puntos es
+# solo de esa parte: "ocean: playa y mar".
 # Una fila sin "ms" son imágenes sueltas (no es una animación).
 # 1.1: una fila puede llevar "facing" (manda sobre el de la hoja) y "mirror"
 # (una dirección, o "none" si esa fila no se voltea aunque la hoja sí). Una
