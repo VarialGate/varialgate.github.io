@@ -1,6 +1,6 @@
 ---
 name: spritevpg
-description: Understand, slice, validate, create and extend SpriteVPG (Sprite Varial Pixel Gen) sprite patterns — PNG sprite sheets with clean frames from the top left corner, one animation per row with its data on the right in a table (name, frames, ms per frame, playback and, if any, events, that is, on which frame it hits or steps) whose “NAME FRAMES MS/FRAME PLAY” headers go below the last row, and below them the zones SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (the colours with their codes) and, optionally, AGENTS (IMPLEMENT and EXTEND directions for an AI), and a footer bar with “SPRITEVPG 2.7” (and, on its right, the date of the last edit) and, below, “VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG”. Use it when a *.spritevpg.png file or a sprite sheet that looks like this appears, or when asked to create, read, import into an engine, slice, animate or add animations to a sprite sheet in this format.
+description: Understand, slice, validate, create and extend SpriteVPG (Sprite Varial Pixel Gen) sprite patterns — PNG sprite sheets with clean frames from the top left corner, one animation per row with its data on the right in a table (name, frames, ms per frame, playback and, if any, events, that is, on which frame it hits or steps) whose “NAME FRAMES MS/FRAME PLAY” headers go below the last row, and below them the zones SHEET (NAME, FRAME, GRID, PIVOT), SUBJECT (KIND, VIEW, FACING, MIRROR, DESC, BODY), PALETTE (the colours with their codes) and, optionally, AGENTS (IMPLEMENT and EXTEND directions for an AI), and a footer bar with “SPRITEVPG 2.8” (and, on its right, the date of the last edit) and, below, “VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG”. Use it when a *.spritevpg.png file or a sprite sheet that looks like this appears, or when asked to create, read, import into an engine, slice, animate or add animations to a sprite sheet in this format.
 ---
 
 # SpriteVPG: sprite patterns
@@ -42,11 +42,14 @@ fact is a label and a simple value (`LABEL: value`), or a cell in a table under 
 - **`SHEET`**: `NAME: …` and the groups `FRAME` (`WIDTH`, `HEIGHT`), `GRID` (`COLUMNS`, `ROWS`) and, optionally,
   `PIVOT` (`X`, `Y`: the point of the frame used to place it in the game; pink notches on the border mark it). A group
   is its name on one line and its facts indented below, one per line. Measurements are in pixels.
-- **`SUBJECT`** (optional): `KIND:` (character, creature, item, prop, building, effect, tile, ui), `VIEW:` (one of the
+- **`SUBJECT`** (optional): `KIND:` (character, creature, item, prop, building, effect, tile, ui, scene), `VIEW:` (one of the
   six views below), `FACING:` (right, left, up, down or a diagonal), `MIRROR:` (the horizontal opposite, if the drawing
   can be flipped), `DESC:` (a short sentence) and the group `BODY` (`X`, `Y`, `WIDTH`, `HEIGHT`: what the body at rest
   takes up inside the frame). The frame is usually larger than the body, so that the animation that reaches furthest
   fits.
+- **Scenes** (`KIND: SCENE`, since 2.8): every drawing is a finished picture with its own background that fills its cell: a
+  landscape, a room or a portrait with a backdrop. The background belongs to the drawing: do not remove it. Neighbouring
+  cells do not continue each other (that would be a `TILE`).
 - **`PALETTE`**: `COLORS: n` and, below, a bar of each colour with its `#RRGGBB` code. They are the most relevant colours
   of the sheet, 32 at most, in the order its author chose; if fewer are shown than there are, a line `SHOWN: n` says
   so. **Use it when extending the sheet**: the colours are exact. When creating one, if you know which colours matter
@@ -58,11 +61,15 @@ fact is a label and a simple value (`LABEL: value`), or a cell in a table under 
     flashing), what to do on each event;
   - `EXTEND:` what to respect when extending it: style, proportions, what must not change;
   - `NOTE:` anything else.
+
+  If one is about only part of the sheet it starts with its name and a colon (since 2.8): a group (`OCEAN: …`), a full
+  row or drawing name (`OCEAN/HOST: …`) or what goes after the slash, for every group (`HOST: …`). Apply to each drawing
+  the general ones and its own.
 - **`NAMES`** (optional, the first zone below the frames): the name of each drawing in a row, for collections of
   graphics. One line per row: `ITEMS: SWORD WOODEN_SHIELD _ BRASS_KEY` (the key is the name of the row; then, one name
   per cell in column order; `_` means “no name”). They are unique in the whole sheet. In the JSON,
   `"names": ["sword", "wooden_shield", "_", "brass_key"]` in the row; `read` saves each frame under its name.
-- **Footer bar**, on two lines: `SPRITEVPG 2.7` and, below, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. The first one may
+- **Footer bar**, on two lines: `SPRITEVPG 2.8` and, below, `VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG`. The first one may
   carry the last edit of the sheet on its right: `2026-11-24 09:30 UTC` (in the JSON, `"edited": "2026-11-24 09:30"`).
   `make` writes the current time if the JSON has no `edited`; when you change a sheet, remove or update that value so
   that the date is that of the change.

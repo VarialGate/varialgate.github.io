@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SpriteVPG 2.7 specification · Varial Gate</title>
-<meta name="description" content="SpriteVPG 2.7 specification: the frame area, the animation table, the data zones and how to read them in code.">
+<title>SpriteVPG 2.8 specification · Varial Gate</title>
+<meta name="description" content="SpriteVPG 2.8 specification: the frame area, the animation table, the data zones and how to read them in code.">
 <meta name="theme-color" content="#cfe1f5">
 <link rel="canonical" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="en" href="https://varialgate.github.io/specs/spritevpg/spec.html">
 <link rel="alternate" hreflang="es" href="https://varialgate.github.io/specs/spritevpg/es/spec.html">
 <link rel="alternate" hreflang="x-default" href="https://varialgate.github.io/specs/spritevpg/spec.html">
-<meta property="og:title" content="SpriteVPG 2.7 specification · Varial Gate">
-<meta property="og:description" content="SpriteVPG 2.7 specification: the frame area, the animation table, the data zones and how to read them in code.">
+<meta property="og:title" content="SpriteVPG 2.8 specification · Varial Gate">
+<meta property="og:description" content="SpriteVPG 2.8 specification: the frame area, the animation table, the data zones and how to read them in code.">
 <meta property="og:image" content="https://varialgate.github.io/specs/spritevpg/example/robot.spritevpg@4x.png">
 <link rel="stylesheet" href="spritevpg.css">
 </head>
@@ -22,10 +22,10 @@
   <a class="home" href="/">Varial Gate</a>
   <nav><a href="./">What it is</a><a href="spec.html" aria-current="page">Specification</a><a href="./#descargas">Downloads</a><a class="lang" href="es/spec.html" lang="es" hreflang="es">Español</a></nav>
 </header>
-<h1>Specification 2.7</h1>
+<h1>Specification 2.8</h1>
 <p class="lead">A <strong>sprite pattern</strong> is a PNG sprite sheet with everything needed to slice and animate it
 drawn in its margins.</p>
-<p class="muted">Version 2.7, 2026-12-26. <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>,
+<p class="muted">Version 2.8, 2026-12-30. <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>,
 <span class="kw">SHOULD</span> and <span class="kw">MAY</span> have their usual meaning in specifications
 (RFC 2119).</p>
 <div class="walker" aria-hidden="true"></div>
@@ -50,8 +50,10 @@ drawn in its margins.</p>
   <a class="sub" href="#eventos">Events</a>
   <a class="sub" href="#z-sheet">5.2 SHEET</a>
   <a class="sub" href="#z-subject">5.3 SUBJECT</a>
+  <a class="sub" href="#escenas">Scenes</a>
   <a class="sub" href="#z-palette">5.4 PALETTE</a>
   <a class="sub" href="#z-agents">5.5 AGENTS</a>
+  <a class="sub" href="#notas">Directions for one part</a>
   <a class="sub" href="#barra">5.6 Footer bar</a>
   <a class="sub" href="#z-names">5.7 NAMES</a>
   <a href="#vistas">6. Views</a>
@@ -74,7 +76,7 @@ sits in fixed cells, a program can read it exactly.</p>
 <h2 id="vista"><span class="n">2</span> At a glance</h2>
 <figure class="view">
 <div class="map">
-  <img src="example/robot.spritevpg@4x.png" width="2160" height="1760" alt="Example sprite pattern. Top left, five rows of frames of a robot; to the right of each, its data: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Below, the zones SHEET, SUBJECT, PALETTE (10 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.7, the edit date and the address of the specification.">
+  <img src="example/robot.spritevpg@4x.png" width="2160" height="1760" alt="Example sprite pattern. Top left, five rows of frames of a robot; to the right of each, its data: IDLE, 5 frames, LOOP; RUN, 6, 80 ms, LOOP, STEP:1 STEP:4; JUMP, 6, ONCE, JUMP:2 LAND:5; ATTACK, 6, 80 180 60 120 70 90, ONCE, HIT:3; HURT, 5, ONCE. Below, the zones SHEET, SUBJECT, PALETTE (10 colours with their codes) and AGENTS, and the footer bar with SPRITEVPG 2.8, the edit date and the address of the specification.">
   <a href="#frames" data-n="1" aria-label="Frames" style="left:0.00%;top:0.00%;width:44.63%;height:45.45%"></a>
   <a href="#z-rows" data-n="2" aria-label="Animation table" style="left:45.00%;top:0.00%;width:55.00%;height:49.77%"></a>
   <a href="#z-sheet" data-n="3" aria-label="SHEET" style="left:0.00%;top:50.68%;width:49.44%;height:22.73%"></a>
@@ -298,7 +300,7 @@ BODY
 the sheet needs.</p>
 <div class="table-scroll"><table>
 <tr><th>Fact</th><th>Value</th></tr>
-<tr><td><code>KIND</code></td><td><code>CHARACTER</code>, <code>CREATURE</code>, <code>ITEM</code> (something picked up or used), <code>PROP</code> (scenery), <code>BUILDING</code>, <code>EFFECT</code>, <code>TILE</code> or <code>UI</code></td></tr>
+<tr><td><code>KIND</code></td><td><code>CHARACTER</code>, <code>CREATURE</code>, <code>ITEM</code> (something picked up or used), <code>PROP</code> (scenery), <code>BUILDING</code>, <code>EFFECT</code>, <code>TILE</code>, <code>UI</code> or <a href="#escenas"><code>SCENE</code></a> (a finished picture with its own background)</td></tr>
 <tr><td><code>VIEW</code></td><td>One of the <a href="#vistas">six views</a></td></tr>
 <tr><td><code>FACING</code></td><td>Where it faces: <code>RIGHT</code>, <code>LEFT</code>, <code>UP</code>, <code>DOWN</code>, <code>DOWN-RIGHT</code>, <code>DOWN-LEFT</code>, <code>UP-RIGHT</code> or <code>UP-LEFT</code></td></tr>
 <tr><td><code>MIRROR</code></td><td>The direction it serves when flipped. If missing, the sheet does not say it can be flipped</td></tr>
@@ -307,6 +309,19 @@ the sheet needs.</p>
 </table></div>
 <p>The cell is larger than the body, so collisions and selection use <code>BODY</code>, not the cell. It is measured on the
 first frame of <code>idle</code> or, if there is none, of the first row.</p>
+
+<h4 id="escenas">Scenes and portraits</h4>
+<p><code>KIND: SCENE</code> says that <strong>every drawing in the sheet is a finished picture with its own
+background</strong>, painted up to the four edges of its cell: a landscape, a room, a shop front or a portrait with a
+backdrop. <code>DESC</code>, the <a href="#z-names">names</a> and the notes say which.</p>
+<div class="must">
+<ul>
+  <li>The background belongs to the drawing: a program <span class="kw">MUST NOT</span> remove it or move the drawing
+    inside its cell.</li>
+  <li>Neighbouring cells do not continue each other. If the edges have to join, it is a <code>TILE</code>.</li>
+  <li>A portrait on a transparent background is not a <code>SCENE</code>.</li>
+</ul>
+</div>
 
 <h3 id="z-palette"><span class="n">5.4</span> <code>PALETTE</code>: which colours</h3>
 <p>Someone who only looks at the image cannot get exact values from its pixels. Here they are, so the sheet can be extended
@@ -351,8 +366,24 @@ line, with a label that says when it applies:</p>
 <p>An AI <span class="kw">SHOULD</span> follow them and, if it cannot meet one, say so. Frames are counted from 1; to avoid
 doubt, it is better to write “the third frame”.</p>
 
+<h4 id="notas">Directions for one part</h4>
+<div class="scrap view"><div class="paper">NOTE:      OCEAN: BEACH AND SEA, PALE STONE, PALM TREES.
+NOTE:      VOLCANO: ASH AND LAVA, BASALT.
+NOTE:      HOST: THE RULER'S PALACE.
+NOTE:      TAVERN: A CANTINA WITH A NEON BEER MUG.</div></div>
+<p>If a direction is about only part of the sheet, it <span class="kw">SHOULD</span> start with its name and a colon.
+Under any label, the name can be:</p>
+<ul>
+  <li>a <a href="#grupos">group</a>, for everything in it: <code>OCEAN</code>;</li>
+  <li>a row or a drawing, with its full name: <code>OCEAN/HOST</code>;</li>
+  <li>the part after the slash, for every row or drawing called that in any group: <code>HOST</code> covers
+    <code>OCEAN/HOST</code> and <code>VOLCANO/HOST</code>.</li>
+</ul>
+<p>Several can apply to the same drawing. If what comes before the colon is not a name in the sheet, the direction is about
+all of it.</p>
+
 <h3 id="barra"><span class="n">5.6</span> The footer bar</h3>
-<div class="scrap view"><div class="paper">SPRITEVPG 2.7                 2026-12-25 13:05 UTC
+<div class="scrap view"><div class="paper">SPRITEVPG 2.8                 2026-12-25 13:05 UTC
 VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
 <div class="must">
 <ul>
@@ -369,6 +400,10 @@ VARIALGATE.GITHUB.IO/SPECS/SPRITEVPG</div></div>
          LEATHER_HELMET MAGIC_RING
 ITEMS_2: GOLD_COIN _ BLUE_GEM AMULET</div></div>
 <p>Optional, for collections of graphics where each cell is a different thing.</p>
+<p>When the columns also mean something, the <a href="#grupos">group</a> says the row and the name says the column. There is
+no need to name the columns separately:</p>
+<div class="scrap view"><div class="paper">OCEAN:   OCEAN/HOST OCEAN/SHIPYARD OCEAN/TAVERN
+VOLCANO: VOLCANO/HOST VOLCANO/SHIPYARD VOLCANO/TAVERN</div></div>
 <div class="must">
 <ul>
   <li>One line per row: the name of the row and then <strong>one name per cell</strong> in column order, separated by a
@@ -460,10 +495,11 @@ format is the image. Messages are in English; with <code>--lang es</code>, in Sp
 <p>You can also crop it first with <code>spritevpg.py read</code>.</p>
 
 <h2 id="futuro"><span class="n">10</span> Versions</h2>
-<p>A 2.x version can only add optional facts, columns or zones. Since a reader skips what it does not know, one written for
+<p>A 2.x version can only add optional facts, values, columns or zones. Since a reader skips what it does not know, one written for
 2.0 will keep reading every 2.x. The footer bar says which version each sheet was written with.</p>
 <div class="table-scroll"><table>
 <tr><th>Version</th><th>What changed</th></tr>
+<tr><td>2.8 (2026-12-30)</td><td><a href="#escenas"><code>KIND: SCENE</code></a>, for scenes and portraits with a background, and <a href="#notas">directions for one part</a> of the sheet</td></tr>
 <tr><td>2.7 (2026-12-26)</td><td><a href="#grupos">Groups</a>: <code>GROUP/NAME</code>, also across sheets</td></tr>
 <tr><td>2.6 (2026-12-25)</td><td><code>EVENTS</code> column and a new example</td></tr>
 <tr><td>2.5 (2026-11-26)</td><td>The author chooses and orders the palette</td></tr>
@@ -481,7 +517,7 @@ states. Until then, anything needed goes in <code>AGENTS</code>.</p>
 
 </main>
 </div>
-<footer>SpriteVPG 2.7, by <a href="/">Varial Gate</a>. The specification and the font are free to use; the example is CC BY 4.0. Headings set in Saira, under the <a href="font/saira-LICENCIA.txt">SIL OFL 1.1 licence</a>.</footer>
+<footer>SpriteVPG 2.8, by <a href="/">Varial Gate</a>. The specification and the font are free to use; the example is CC BY 4.0. Headings set in Saira, under the <a href="font/saira-LICENCIA.txt">SIL OFL 1.1 licence</a>.</footer>
 </div>
 <script src="lang.js"></script>
 </body>
